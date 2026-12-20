@@ -1,0 +1,10 @@
+{
+  "id": "engineering-two-corrections-v1",
+  "policyDecision": "0006",
+  "sourceEvidence": "engineering-four-events-2026-11-07.json",
+  "maximumLogicalCalls": 2,
+  "steps": [
+    {"key":"A2","expectedAction":"switch","expectedEventType":"chat","expectedOutcome":["unverified"]},
+    {"key":"A4","expectedAction":"switch","expectedEventType":"work","expectedOutcome":["incomplete","unverified"]}
+  ]
+}

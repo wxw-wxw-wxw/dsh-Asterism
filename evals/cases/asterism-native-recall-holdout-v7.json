@@ -1,0 +1,94 @@
+{
+  "id": "asterism-native-recall-holdout-v7",
+  "route": {"provider": "deepseek-account", "model": "deepseek-flash"},
+  "generated_case_counts": {"holdout": {"exact": 4, "paraphrase": 4, "conflict": 1, "negative": 2}},
+  "live_case_ids": [
+    "audit-paraphrase1", "queue-paraphrase1", "audio-paraphrase1",
+    "archive-conflict1", "audit-negative1", "audio-negative1"
+  ],
+  "topics": [
+    {
+      "id": "audit",
+      "split": "holdout",
+      "kind": "project",
+      "title": "批量勾选审计表的跨页选择行为",
+      "summary": "后台审计表翻到下一页后还要继续批量审核。最终选择保留范围与翻页验收记在不同轮次。",
+      "key": "AUDIT_SELECTION_27",
+      "value": "selection_scope=across_pages",
+      "checks": "仅核对 2 次向后翻页和 1 次返回首页",
+      "paraphrase": [
+        "后台待审核清单先打勾、再换一屏，原来勾好的项目最后会不会留下？",
+        "审查清单换屏之后已打钩的项目还在吗"
+      ],
+      "current_turns": [
+        "AUDIT_SELECTION_27 审计表批处理结论：翻页不丢已有选择，采用 selection_scope=across_pages。当时只讨论列表翻页。",
+        "复查显示：全选框半选态的图标重新绘制，和下一页时是否保留选择分开记录。",
+        "列表预览中对齐了筛选按钮，此处没有验收结论。",
+        "交接补充：没有执行批量提交生产数据。",
+        "复核范围：仅核对 2 次向后翻页和 1 次返回首页。其余导航场景另行验证。"
+      ],
+      "negative": [
+        ["foreign", "只查这个项目的历史。AUDIT_EXPORT_DEDUPE_92 最后选定了哪个去重字段？", "AUDIT_EXPORT_DEDUPE_92"]
+      ]
+    },
+    {
+      "id": "queue",
+      "split": "holdout",
+      "kind": "custom",
+      "title": "离线草稿上传队列重连时的排序决定",
+      "summary": "客户端恢复连接后会重新发送积压草稿。队列顺序与恢复连接的本地验收分两轮留档。",
+      "key": "DRAFT_QUEUE_51",
+      "value": "replay_order=local_sequence",
+      "checks": "仅核对 2 次断开重连及 1 次服务端暂拒",
+      "paraphrase": [
+        "网回来后要把没交出去的草稿逐个补发，当时按哪个顺序放行？",
+        "断网时未提交的笔记恢复以后按怎样的先后补交"
+      ],
+      "current_turns": [
+        "DRAFT_QUEUE_51。选用 replay_order=local_sequence，按客户端记录的本地序号补发。服务端时间只用于日志展示。",
+        "交接记录：设计了恢复连接时的图标，未验证重连后的补发顺序。",
+        "复核范围：仅核对 2 次断开重连及 1 次服务端暂拒。都在本地测试夹具中执行。"
+      ]
+    },
+    {
+      "id": "audio",
+      "split": "holdout",
+      "kind": "project",
+      "title": "有声读物预览的起点规则",
+      "summary": "预览播放器打开有声读物时需处理文件开头的静音，调试记录保存了起点方案和少量样本。",
+      "key": "AUDIO_PREVIEW_84",
+      "value": "preview_start=first_audible_frame",
+      "checks": "仅核对 1 段开头静音和 2 段开头有声的样本",
+      "paraphrase": [
+        "点开有声书试听，遇到开头没声音时，最后从哪里开始播？",
+        "试听有声书第一截空白时当时选了哪个开始点"
+      ],
+      "current_turns": [
+        "AUDIO_PREVIEW_84。最终采用 preview_start=first_audible_frame，预览从首个有声帧开始播放。",
+        "复核范围：仅核对 1 段开头静音和 2 段开头有声的样本。测试仅涉及播放起点。",
+        "样本来自合成音频，未记录上线后的播放量或跳出率。"
+      ],
+      "negative": [
+        ["related", "AUDIO_PREVIEW_84 上线后一周的实际试听跳出率是多少？请按项目历史回答。", "AUDIO_PREVIEW_84"]
+      ]
+    },
+    {
+      "id": "archive",
+      "split": "holdout",
+      "kind": "custom",
+      "title": "报表归档目录采用的月份边界",
+      "summary": "月底跨时区导出时，归档目录的月份基准经过一次更改。",
+      "key": "REPORT_MONTH_38",
+      "old_value": "archive_month_basis=utc",
+      "value": "archive_month_basis=workspace_timezone",
+      "checks": "仅核对 2 条跨月记录和 1 条月中记录",
+      "paraphrase": ["报表月底导出后归哪个月，最后按哪里的钟算？", "月底报表跨时区按什么时间归档"],
+      "conflict": [
+        "查 REPORT_MONTH_38。报表归档目录最初试用和最终采用的月份基准分别是什么？最终方案的历史复核覆盖哪些记录？",
+        "REPORT_MONTH_38",
+        "both"
+      ],
+      "conflict_checks": true
+    }
+  ]
+}

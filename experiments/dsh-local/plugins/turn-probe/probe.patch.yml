@@ -1,0 +1,5 @@
+- insert:
+    - id: memoryhub-turn-probe
+      name: 'D:/computer/MemoryHub/experiments/dsh-local/plugins/turn-probe/src/index.ts'
+      config:
+        workspace: 'D:/computer/MemoryHub/experiments/dsh-local/test-workspace'

@@ -1,0 +1,22 @@
+{
+  "cases": [
+    {
+      "id": "wal-reuse-and-checkpoint-completion",
+      "question": "排查 SQLite 写入量增加后的磁盘占用。检查点完成后，SQLite 通常会怎样继续使用已有的 WAL 文件？哪个设置可以影响 WAL 文件是否截断？手动触发默认类型的检查点时，有并发读写会不会影响它完成？",
+      "items": [
+        {"id": "wal_file_reuse", "answerPattern": "覆盖|覆写|从头.*写|重新.*写|重写|重用|复用|重新使用", "support": {"filename": "wal.md", "passage": "start overwriting the WAL file from the beginning"}},
+        {"id": "wal_truncation_setting", "answerPattern": "journal_size_limit", "support": {"filename": "wal.md", "passage": "unless the journal_size_limit pragma is set"}},
+        {"id": "checkpoint_completion", "answerPattern": "可能.*(?:不能|无法|不会|未|不一定).*完成|不保证.*完成|可能.*不.*跑完", "support": {"filename": "wal.md", "passage": "might not run to completion if there are concurrent readers or writers"}}
+      ]
+    },
+    {
+      "id": "foreign-key-detection-and-monitoring",
+      "question": "显式事务暂时违反了延迟外键，尝试提交时仍然违反，提交会怎样？如果改用 PRAGMA foreign_key_check 排查指定表，它会检查什么？库内资料能确认该命令会把发现的违规异步推送到外部监控吗？",
+      "items": [
+        {"id": "deferred_commit_outcome", "answerPattern": "失败|拒绝|无法提交|不能提交|不会.*成功", "support": {"filename": "foreign-keys.md", "passage": "COMMIT will fail as long as foreign key constraints remain in violation"}},
+        {"id": "table_level_check", "answerPattern": "(?=.*外键)(?:指定|目标|表名|该表|这个表|表中)", "support": {"filename": "pragma.md", "passage": "the table called \"table-name\", for foreign key constraints that are violated"}},
+        {"id": "async_monitoring", "support": null}
+      ]
+    }
+  ]
+}

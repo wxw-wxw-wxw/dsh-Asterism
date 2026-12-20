@@ -1,0 +1,9 @@
+{
+  "name": "asterism-desktop-library",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "engines": { "dsh": "0.3.0-rc.1" },
+  "exports": { ".": "./index.mjs", "./client": "./lib/client.js", "./package.json": "./package.json" },
+  "dsh": { "client": { "platform": "web", "inject": ["@deepseek-ai/dsh-client-ui-layout"] } }
+}

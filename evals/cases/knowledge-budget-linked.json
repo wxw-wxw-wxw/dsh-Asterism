@@ -1,0 +1,17 @@
+{
+  "documents": {
+    "pipeline-directory.md": "# Pipeline directory\n## Export pipelines\nThe North Pier nightly export is assigned to dispatch profile PX-8F29N. Use its profile card to look up the cooldown before the next retry.",
+    "dispatch-profiles.md": "# Dispatch profiles\n## PX-6A14L\nProfile ID: PX-6A14L. Cooldown before the next retry: 23 seconds.\n\n## PX-3W71G\nProfile ID: PX-3W71G. Cooldown before the next retry: 65 seconds.\n\n## PX-7T02H\nProfile ID: PX-7T02H. Cooldown before the next retry: 81 seconds.\n\n## PX-1R35V\nProfile ID: PX-1R35V. Cooldown before the next retry: 34 seconds.\n\n## PX-8F29N\nProfile ID: PX-8F29N. Cooldown before the next retry: 47 seconds."
+  },
+  "cases": [
+    {
+      "id": "north-pier-export-profile",
+      "question": "North Pier 的夜间导出用的是哪个执行配置？按这个配置，下次重试前应等待多少秒？请分别用库内资料核对。",
+      "profileId": "PX-8F29N",
+      "items": [
+        {"id": "assigned_profile", "answerPattern": "PX-8F29N", "support": {"filename": "pipeline-directory.md", "passage": "The North Pier nightly export is assigned to dispatch profile PX-8F29N"}},
+        {"id": "retry_cooldown", "answerPattern": "(?:^|[^0-9])47\\s*(?:秒|s(?:econds?)?\\b)", "support": {"filename": "dispatch-profiles.md", "passage": "Cooldown before the next retry: 47 seconds"}}
+      ]
+    }
+  ]
+}

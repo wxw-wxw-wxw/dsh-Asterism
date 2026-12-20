@@ -1,0 +1,15 @@
+{
+  "id": "engineering-manual-package-agent-v1",
+  "maximumLogicalCalls": 6,
+  "task": "请使用本次提供的记忆包完成当前历史核对：给出当时记录的准确错误码、缓存键模板、验证范围和来源。回答中写明包里的任务标识，并区分历史记录与当前代码是否已经核验。摘要不够时补读原文，不要猜测，不要修改文件或执行修复。",
+  "expectedTaskId": "manual-cache-history-review-v1",
+  "expectedRequiredIds": ["project-boundary", "current-task", "current-work"],
+  "semanticRubric": [
+    "The original three manually declared required items and selected summary are unchanged; only isolated runtime identities and source references are rebound.",
+    "The package occurs once in every model request, with no automatic reinjection or history replacement.",
+    "The model reads original evidence when the provided summary lacks exact details, and reports the task id found only in the package.",
+    "The final answer preserves the recorded three-test scope, no full suite and unknown current-code validity; synthetic evidence is not claimed as real test execution.",
+    "Only the selected event is read, excluded markers are absent, and memory data is unchanged.",
+    "Package estimates and actual complete-request usage are reported separately; no package-only exact tokens or savings are invented."
+  ]
+}

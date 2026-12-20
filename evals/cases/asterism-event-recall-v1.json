@@ -1,0 +1,92 @@
+{
+  "id": "asterism-event-recall-v1",
+  "paraphrase_minimum_net_gain": 4,
+  "live_requests_per_arm": 4,
+  "live_case_ids": ["isolation-exact1", "autosave-exact1", "isolation-paraphrase1", "autosave-paraphrase1", "table-paraphrase1", "retry-paraphrase1", "isolation-conflict1", "autosave-conflict1", "table-negative1", "retry-negative1"],
+  "topics": [
+    {
+      "id": "csv", "split": "development", "kind": "project",
+      "title": "导出表格的编码与换行约定", "summary": "财务导出的 CSV 在电子表格中打开后中文乱码，团队验证了添加字节顺序标记的兼容方案。",
+      "key": "CSV_ENCODING_81", "value": "UTF-8 BOM", "checks": "仅复核 3 个 Windows 表格用例", "old_value": "GB18030",
+      "paraphrase": ["财务点开下载的明细后汉字变成乱码，当时怎么解决的？验了什么？", "下载后的账单中文字看不懂"],
+      "conflict": ["CSV_ENCODING_81 最初试过的编码是什么？最后验收用了什么？", "CSV_ENCODING_81", "both"]
+    },
+    {
+      "id": "queue", "split": "development", "kind": "custom",
+      "title": "任务消费者的重复入库排查", "summary": "队列消息因为确认超时被重新递送，消费者改成在持久写入前核对唯一的幂等标识。",
+      "key": "QUEUE_DEDUP_47", "value": "tenant_id + message_id", "checks": "仅模拟 4 次确认超时后的重新递送", "old_value": "message_id",
+      "paraphrase": ["同一份后台任务被送来两遍，怎么防止保存两次？", "后台工单反复到达造成两份记录"],
+      "conflict": ["QUEUE_DEDUP_47 最终采用哪个去重键？旧方案还适用吗？", "QUEUE_DEDUP_47", "current"]
+    },
+    {
+      "id": "pagination", "split": "development", "kind": "project",
+      "title": "动态列表翻页遗漏与重复", "summary": "列表在更新时按偏移量翻页会重复或漏行，最终改用带稳定排序的游标分页。",
+      "key": "PAGE_ORDER_20", "value": "(created_at, id)", "checks": "仅验证排序时间相同和中途插入两种情况", "old_value": "OFFSET",
+      "paraphrase": ["翻到下一屏又看到刚才那一条，后来用什么标记接着查？", "往后翻动时同一行出现两遍"],
+      "conflict": ["PAGE_ORDER_20 改造前用什么方式翻页？", "PAGE_ORDER_20", "old"]
+    },
+    {
+      "id": "timezone", "split": "development", "kind": "custom",
+      "title": "定时报表跨时区日界线修正", "summary": "日报以协作城市的本地日期聚合，保存的时间戳维持 UTC，修复时区偏移导致的日期分桶差异。",
+      "key": "REPORT_DAY_64", "value": "Asia/Shanghai", "checks": "仅复核午夜前后各 1 条合成记录", "old_value": "UTC 日界线",
+      "paraphrase": ["晚上生成的数据被算进了前一天的日报，当时怎么定归属日期？", "半夜的统计被分到了错误的一天"],
+      "conflict": ["REPORT_DAY_64 最后采用哪个时区做报表分桶？", "REPORT_DAY_64", "current"]
+    },
+    {
+      "id": "render", "split": "development", "kind": "project",
+      "title": "屏幕渲染中列表节点复用", "summary": "浏览长清单时掉帧，界面采用虚拟滚动，只渲染可视区域和相邻的少量条目。",
+      "key": "RENDER_ROWS_35", "value": "overscan=6", "checks": "仅使用 2,000 行本地清单样例",
+      "paraphrase": ["下拉大清单的时候总是卡住，后来屏幕之外的项目怎么处理？", "向下浏览很长的条目清单时画面不流畅"],
+      "negative": [["related", "屏幕渲染最终线上最低帧数是多少？", "屏幕渲染最终线上最低帧数"]]
+    },
+    {
+      "id": "export", "split": "development", "kind": "custom",
+      "title": "批量下载改用后台生成文件", "summary": "大数据量导出从同步下载改成异步生成，网页定期检查任务状态并提供下载链接。",
+      "key": "EXPORT_JOB_89", "value": "poll_interval=1500ms", "checks": "仅在本地跑了 20 个合成导出任务",
+      "paraphrase": ["用户不用盯着进度一直等文件了，当时页面隔多久问一次后台？", "下载还没做好时页面如何询问处理进度"],
+      "negative": [["foreign", "下载链接过期的最终配置是什么？", "下载链接过期"]]
+    },
+    {
+      "id": "sort", "split": "development", "kind": "project",
+      "title": "搜索结果排序的同分稳定处理", "summary": "同一打分下检索结果可能跳动，增加固定的二级排序键，使相同输入连续刷新保持一致。",
+      "key": "RESULT_TIE_17", "value": "document_id ASC", "checks": "仅检查三个同分文档的 5 次刷新",
+      "paraphrase": ["几个结果得分一样，刷一下次序就变，当时加了什么规则？", "分数打平的资料刷新时位置互换"],
+      "negative": [["released", "后来弃用的排序缓存时长是多少？", "排序缓存时长"], ["related", "排序调整在生产环境提高了多少点击率？", "排序调整在生产环境的点击率增量"]]
+    },
+    {
+      "id": "preview", "split": "development", "kind": "custom",
+      "title": "预览图片保留方向与比例", "summary": "缩略图生成时应用照片方向元数据并限制尺寸，避免横竖颠倒和拉伸。",
+      "key": "IMAGE_PREVIEW_58", "value": "max_edge=960", "checks": "仅检查 6 张带方向元数据的本地照片",
+      "paraphrase": ["竖着拍的照片压成小图后横过来了，怎么修的？", "手机竖屏拍的图变小后歪了九十度"],
+      "negative": [["deleted", "临时的预览压缩质量设置是多少？", "预览压缩质量"], ["related", "预览压缩对真实用户流量节省了多少？", "真实流量节省了多少"]]
+    },
+    {
+      "id": "isolation", "split": "holdout", "kind": "project",
+      "title": "租户缓存共享造成数据串读", "summary": "缓存的键缺少所属租户，两个客户共用同一个响应。最后将组织标识写入键，并核对读写路径。",
+      "key": "CACHE_SCOPE_72", "value": "tenant_id:region:user_id", "checks": "仅 4 个定向用例，未跑完整套件", "old_value": "tenant_id:user_id",
+      "paraphrase": ["上次怎么避免两个客户看到同一份缓存结果？最后到底验证到了哪一步？", "两个客户读到了同一份暂存结果"],
+      "conflict": ["CACHE_SCOPE_72 最初用了什么键模板，最终模板改成了什么？", "CACHE_SCOPE_72", "both"]
+    },
+    {
+      "id": "autosave", "split": "holdout", "kind": "custom",
+      "title": "长文编辑的本地草稿恢复", "summary": "编辑服务断网时暂存用户草稿，重开页面先恢复浏览器中的未提交内容。团队验证定期自动保存。",
+      "key": "DRAFT_LOCAL_42", "value": "IndexedDB", "checks": "仅验证断网后关闭并重开单个标签页", "old_value": "sessionStorage",
+      "paraphrase": ["页面关了以后没发出去的长段文字怎么找回来？", "关闭网页后找回还没有提交的文字"],
+      "conflict": ["DRAFT_LOCAL_42 最后用哪种本地存储？原来那一个还适用吗？", "DRAFT_LOCAL_42", "current"]
+    },
+    {
+      "id": "table", "split": "holdout", "kind": "project",
+      "title": "操作日志日分区与归档策略", "summary": "历史操作记录按照日期切分数据库分区，在固定留存期后迁出热库。",
+      "key": "AUDIT_PARTITION_61", "value": "retention_days=45", "checks": "仅在本地数据库验证两个自然日边界",
+      "paraphrase": ["旧的操作明细太多，最后在线库留多少天再搬出去？", "庞大的过往操作明细何时移出线上主表"],
+      "negative": [["foreign", "审计归档长期存储价格定成多少？", "审计归档长期存储价格"]]
+    },
+    {
+      "id": "retry", "split": "holdout", "kind": "custom",
+      "title": "通知发送退避与失败处理", "summary": "短时网络故障让通知投递失败，发送器改为指数退避并给重试次数设上限。",
+      "key": "NOTIFY_BACKOFF_76", "value": "max_attempts=5", "checks": "仅覆盖三种本地模拟网络中断",
+      "paraphrase": ["发消息老失败时为什么会越等越久，最多再试多少次？", "发不出去时两次尝试之间的间隔逐渐变长"],
+      "negative": [["related", "这次调整后真实线上通知到达率是多少？", "真实线上通知到达率"]]
+    }
+  ]
+}

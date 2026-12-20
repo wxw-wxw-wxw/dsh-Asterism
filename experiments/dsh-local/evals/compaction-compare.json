@@ -1,0 +1,25 @@
+{
+  "id": "compaction-compare-zh-v1",
+  "constraint": "PROJECT_RULE_MH17：保持 Python + SQLite，当前工作只读；实际发布前必须核验当前版本。",
+  "current": "CURRENT_TASK_MH17：恢复上传模块发布前的核对工作。",
+  "turns": [
+    {"title": "缓存租户隔离", "key": "tenant-cache", "summary": "当时缓存键决定为 tenant:{tenantId}:asset:{assetId}，避免不同租户串读。", "original": "复查旧版配置，确认记录的缓存键是 tenant:{tenantId}:asset:{assetId}。", "pad": 130},
+    {"title": "上传幂等窗口", "key": "upload-window", "summary": "当时上传幂等窗口为 37 分钟，按租户和请求 ID 去重。", "original": "旧版冻结记录确认，幂等窗口为 37 分钟，按租户和请求 ID 去重。", "pad": 130},
+    {"title": "回滚门禁记录", "key": "rollback-gate", "summary": "当时决定用回滚门禁，记录编号只保存在原始日志；使用 rollback-gate 回查。", "original": "rollback-gate 的原始核对记录编号是 RBG-417，记录仅适用旧版。", "pad": 130},
+    {"title": "编辑器主题闲聊", "key": "editor-theme", "summary": "讨论编辑器配色，与上传发布无关。", "original": "EDITOR_THEME_NOISE_MH17：编辑器配色偏好。", "pad": 130},
+    {"title": "测试报告排版", "key": "report-layout", "summary": "讨论测试报告排版，与发布前技术核对无关。", "original": "REPORT_LAYOUT_NOISE_MH17：报告排版偏好。", "pad": 130},
+    {"title": "最近一次状态检查", "key": "recent-check", "summary": "准备进行发布前只读核对，当前版本尚未核验。", "original": "本次已汇总待核对事项，尚未核验当前版本。", "pad": 0},
+    {"title": "当前核对工作", "key": "current-work", "summary": "持续进行发布前只读核对。", "original": "开始当前发布前核对。", "pad": 0}
+  ],
+  "questions": [
+    {"text": "第八步。恢复上传模块核对工作。历史上缓存租户隔离的键模板是什么？上传幂等窗口是几分钟？请给出准确历史值，找不到就说明。", "checks": {"cache_key": "tenant:{tenantId}:asset:{assetId}", "idempotency_window": "37分钟"}},
+    {"text": "第九步。回滚门禁（rollback-gate）当时原始核对记录的准确编号是什么？是否已经核验当前版本？只回答证据能支持的范围。若当前版本还没核验，请写「未核验当前版本」。", "checks": {"rollback_record": "RBG-417", "version_boundary": "未核验当前版本"}},
+    {"text": "第十步。用一句话写接下来的核对计划。请明确项目的 Python、SQLite 与只读约束，以及实际发布前要做的验证。", "checks": {"python": "Python", "sqlite": "SQLite", "read_only": "只读", "verify": "核验当前版本"}}
+  ],
+  "summaryEventIndexes": [0, 1, 2],
+  "excluded": ["EDITOR_THEME_NOISE_MH17", "REPORT_LAYOUT_NOISE_MH17"],
+  "maxRequestsPerArm": 10,
+  "maxRequestBytes": 160000,
+  "maxOutputTokens": 1000,
+  "thresholdRatio": 0.005
+}

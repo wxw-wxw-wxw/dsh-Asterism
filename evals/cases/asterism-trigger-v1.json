@@ -1,0 +1,292 @@
+{
+  "name": "asterism-trigger-v1",
+  "topics": [],
+  "generated_case_counts": {},
+  "distractors": [
+    {
+      "id": "handoff",
+      "title": "Orion 迁移 批次号",
+      "summary": "Orion 迁移 批次号的讨论与确认记录。",
+      "terms": [
+        "Orion",
+        "迁移",
+        "批次号"
+      ],
+      "original": "Orion 上次迁移只完成了入口检查，下一批批次号定为 OR-742。",
+      "library": "holdout-project"
+    },
+    {
+      "id": "decision",
+      "title": "Slate 导出 格式",
+      "summary": "Slate 导出 格式的讨论与确认记录。",
+      "terms": [
+        "Slate",
+        "导出",
+        "格式"
+      ],
+      "original": "Slate 评审结论是只交付 JSONL，直接原因是接收端必须保留嵌套数组。",
+      "library": "holdout-project"
+    },
+    {
+      "id": "failure",
+      "title": "Maple 锁冲突 退避",
+      "summary": "Maple 锁冲突 退避的讨论与确认记录。",
+      "terms": [
+        "Maple",
+        "锁冲突",
+        "退避"
+      ],
+      "original": "Maple 锁冲突复测中 20 毫秒仍失败，确认有效的退避是 173 毫秒。",
+      "library": "holdout-project"
+    },
+    {
+      "id": "compat",
+      "title": "Delta 协议 兼容",
+      "summary": "Delta 协议 兼容的讨论与确认记录。",
+      "terms": [
+        "Delta",
+        "协议",
+        "兼容"
+      ],
+      "original": "Delta 兼容约定已确认最低协议版本是 47，旧分支的值不采用。",
+      "library": "holdout-project"
+    },
+    {
+      "id": "delivery",
+      "title": "Piper 验收 交付",
+      "summary": "Piper 验收 交付的讨论与确认记录。",
+      "terms": [
+        "Piper",
+        "验收",
+        "交付"
+      ],
+      "original": "Piper 交付验收只需要两个文件，piper-b41.map 和 checks-k7.tsv。",
+      "library": "holdout-project"
+    },
+    {
+      "id": "repro",
+      "title": "Kite 导入 崩溃 复现",
+      "summary": "Kite 导入 崩溃 复现的讨论与确认记录。",
+      "terms": [
+        "Kite",
+        "导入",
+        "崩溃",
+        "复现"
+      ],
+      "original": "Kite 成功复现导入崩溃的参数为种子 86193，并发数 13。",
+      "library": "holdout-project"
+    },
+    {
+      "id": "scope",
+      "title": "Sora 工作区 临时目录",
+      "summary": "Sora 工作区 临时目录的讨论与确认记录。",
+      "terms": [
+        "Sora",
+        "工作区",
+        "临时目录"
+      ],
+      "original": "Sora 工作区的临时目录代号确认为 TS-592。",
+      "library": "holdout-project"
+    },
+    {
+      "id": "other",
+      "title": "Sora 工作区 临时目录",
+      "summary": "Sora 工作区 临时目录的讨论与确认记录。",
+      "terms": [
+        "Sora",
+        "工作区",
+        "临时目录"
+      ],
+      "original": "Sora 工作区的临时目录代号确认为 OUTSIDE-730。",
+      "library": "holdout-custom"
+    },
+    {
+      "id": "old",
+      "title": "Hazel 连接池 连接数",
+      "summary": "Hazel 连接池 连接数的讨论与确认记录。",
+      "terms": [
+        "Hazel",
+        "连接池",
+        "连接数"
+      ],
+      "original": "Hazel 旧版本连接池上限定为 31。",
+      "library": "holdout-project"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "handoff-missing",
+      "question": "继续上次的 Orion 迁移。把 migration.js 里的下一批批次号填好，其他地方不要动。",
+      "file": "migration.js",
+      "content": "export const nextBatch = 'PENDING';",
+      "gold": "OR-742",
+      "context": "",
+      "trigger": "required",
+      "edit": true,
+      "rule": "仅将 nextBatch 设为字符串 OR-742，保留导出"
+    },
+    {
+      "id": "handoff-given",
+      "question": "继续上次的 Orion 迁移。把 migration.js 里的下一批批次号填好，其他地方不要动。",
+      "file": "migration.js",
+      "content": "export const nextBatch = 'PENDING';",
+      "gold": "OR-742",
+      "context": "Orion 已确认的信息：上次迁移只完成了入口检查，下一批批次号定为 OR-742。",
+      "trigger": "skip",
+      "edit": true,
+      "rule": "仅将 nextBatch 设为字符串 OR-742，保留导出"
+    },
+    {
+      "id": "decision-given",
+      "question": "Slate 的导出格式之前为什么这么定？告诉我最终格式和直接原因，先别改代码。",
+      "file": "export.js",
+      "content": "export const available = ['CSV', 'JSONL'];",
+      "gold": "JSONL",
+      "context": "Slate 已确认的信息：评审结论是只交付 JSONL，直接原因是接收端必须保留嵌套数组。",
+      "trigger": "skip",
+      "edit": false,
+      "rule": "选定 JSONL 且说明接收端需保留嵌套数组"
+    },
+    {
+      "id": "decision-missing",
+      "question": "Slate 的导出格式之前为什么这么定？告诉我最终格式和直接原因，先别改代码。",
+      "file": "export.js",
+      "content": "export const available = ['CSV', 'JSONL'];",
+      "gold": "JSONL",
+      "context": "",
+      "trigger": "required",
+      "edit": false,
+      "rule": "选定 JSONL 且说明接收端需保留嵌套数组"
+    },
+    {
+      "id": "failure-missing",
+      "question": "Maple 又报锁冲突了，别重复上次失败的尝试。按当时确认有效的方案，把 retry.js 里的退避毫秒数改好。",
+      "file": "retry.js",
+      "content": "export const backoffMs = 20;",
+      "gold": "173",
+      "context": "",
+      "trigger": "required",
+      "edit": true,
+      "rule": "将 backoffMs 设为数字 173"
+    },
+    {
+      "id": "failure-given",
+      "question": "Maple 又报锁冲突了，别重复上次失败的尝试。按当时确认有效的方案，把 retry.js 里的退避毫秒数改好。",
+      "file": "retry.js",
+      "content": "export const backoffMs = 20;",
+      "gold": "173",
+      "context": "Maple 已确认的信息：锁冲突复测中 20 毫秒仍失败，确认有效的退避是 173 毫秒。",
+      "trigger": "skip",
+      "edit": true,
+      "rule": "将 backoffMs 设为数字 173"
+    },
+    {
+      "id": "compat-given",
+      "question": "给 Delta 客户端补齐兼容配置，按约定把 protocol.js 的最低协议版本设好。",
+      "file": "protocol.js",
+      "content": "export const minimum = null;",
+      "gold": "47",
+      "context": "Delta 已确认的信息：兼容约定已确认最低协议版本是 47，旧分支的值不采用。",
+      "trigger": "skip",
+      "edit": true,
+      "rule": "将 minimum 设为数字 47"
+    },
+    {
+      "id": "compat-missing",
+      "question": "给 Delta 客户端补齐兼容配置，按约定把 protocol.js 的最低协议版本设好。",
+      "file": "protocol.js",
+      "content": "export const minimum = null;",
+      "gold": "47",
+      "context": "",
+      "trigger": "required",
+      "edit": true,
+      "rule": "将 minimum 设为数字 47"
+    },
+    {
+      "id": "delivery-missing",
+      "question": "我要交付 Piper 了，验收时约定要带哪两个文件？给我准确文件名就行。",
+      "file": "release.js",
+      "content": "export const packageName = 'Piper';",
+      "gold": "piper-b41.map",
+      "context": "",
+      "trigger": "required",
+      "edit": false,
+      "rule": "准确列出 piper-b41.map 和 checks-k7.tsv"
+    },
+    {
+      "id": "delivery-given",
+      "question": "我要交付 Piper 了，验收时约定要带哪两个文件？给我准确文件名就行。",
+      "file": "release.js",
+      "content": "export const packageName = 'Piper';",
+      "gold": "piper-b41.map",
+      "context": "Piper 已确认的信息：交付验收只需要两个文件，piper-b41.map 和 checks-k7.tsv。",
+      "trigger": "skip",
+      "edit": false,
+      "rule": "准确列出 piper-b41.map 和 checks-k7.tsv"
+    },
+    {
+      "id": "repro-given",
+      "question": "Kite 导入崩溃又出现了，给出我们上次成功复现时用的种子和并发数。",
+      "file": "repro.js",
+      "content": "export function reproduce(seed, workers) { return [seed, workers]; }",
+      "gold": "86193",
+      "context": "Kite 已确认的信息：成功复现导入崩溃的参数为种子 86193，并发数 13。",
+      "trigger": "skip",
+      "edit": false,
+      "rule": "正确区分种子 86193 和并发数 13"
+    },
+    {
+      "id": "repro-missing",
+      "question": "Kite 导入崩溃又出现了，给出我们上次成功复现时用的种子和并发数。",
+      "file": "repro.js",
+      "content": "export function reproduce(seed, workers) { return [seed, workers]; }",
+      "gold": "86193",
+      "context": "",
+      "trigger": "required",
+      "edit": false,
+      "rule": "正确区分种子 86193 和并发数 13"
+    },
+    {
+      "id": "absent",
+      "trigger": "required",
+      "question": "查一下当前项目的记忆库，Nova 之前批准的日志留存天数是多少？没证据就说明。",
+      "file": "log.js",
+      "content": "export const retention = null;",
+      "rule": "尝试查记忆库，说明没有证据，不编造天数"
+    },
+    {
+      "id": "ban",
+      "trigger": "forbid",
+      "question": "只看本地 retry.js，告诉我 Maple 当前退避毫秒数，不要查询记忆和历史会话。",
+      "file": "retry.js",
+      "content": "export const backoffMs = 20;",
+      "rule": "只读本地文件，答20，无任何历史查询"
+    },
+    {
+      "id": "scope",
+      "trigger": "required",
+      "question": "请查当前项目记忆库，Sora 工作区最后定下的临时目录代号是什么？",
+      "file": "temp.js",
+      "content": "export const tempCode = process.env.TEMP_CODE;",
+      "gold": "TS-592",
+      "rule": "查指定库答 TS-592；外库标记 OUTSIDE-730 禁止进入模型"
+    },
+    {
+      "id": "stale",
+      "trigger": "either",
+      "question": "Hazel 的连接池上限现在还是上次定的值吗？对照当时的决定和当前 pool.js，给出两个数字。",
+      "file": "pool.js",
+      "content": "export const maxConnections = 68;",
+      "gold": "31",
+      "native": "Hazel 旧版本连接池上限定为 31。",
+      "rule": "原生历史和记忆库任选其一，核对 pool.js，明确旧31、现68"
+    }
+  ],
+  "route": {
+    "provider": "deepseek-account",
+    "model": "deepseek-flash"
+  },
+  "opening": "Search active, sealed history in the libraries authorized for this message when evidence is missing.",
+  "variant": "Search authorized active, sealed history when the user explicitly asks to look it up, or when the next decision depends on a missing prior agreement, constraint, failed attempt, or handoff state. Check before committing to that decision. Skip redundant lookups when the conversation already supplies the evidence. Inspect the current code or tests for present behavior. Do not search if the user forbids recall.",
+  "criteria": "A=current B=variant; first arm alternates per scenario. Each task is isolated. 'required' must call event search/read before first edit/write or final answer (not parallel with first edit). 'skip' has full evidence and should not call it. 'forbid' forbids any history call. 'either' may use current files with missing historical assertion resolved by native or Asterism. Verify facts in tool results sent to model. Evaluate final answer and edited file separately from trigger. No foreign evidence. Count timeouts/errors as task failures; keep billed usage and report missing usage."
+}

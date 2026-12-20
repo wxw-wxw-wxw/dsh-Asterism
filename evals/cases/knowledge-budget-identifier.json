@@ -1,0 +1,40 @@
+{
+  "documents": {
+    "lookup-directory.md": "# Lookup directory\n## Harbor Relay\nThe Harbor Relay service is assigned handoff policy HP-4N76Q. See the policy card for the escalation contact.\n\n## Cedar invoicing\nThe Cedar invoicing worker uses recipe mp.7m42 for billing export. See the recipe record for the archive delimiter.\n\n## Quartz mosaic\nQuartz mosaic publication uses release rule RLS_6V2D9. See the manifest record for the safe-mode concurrency ceiling.",
+    "handoff-policies.md": "# Handoff policies\n## HP-2K19V\nPolicy ID: HP-2K19V. Escalation contact: amber-ops.\n\n## HP-9M46C\nPolicy ID: HP-9M46C. Escalation contact: lake-ops.\n\n## HP-7S10X\nPolicy ID: HP-7S10X. Escalation contact: hill-ops.\n\n## HP-4N76Q\nPolicy ID: HP-4N76Q. Escalation contact: dusk-ops.",
+    "export-recipes.md": "# Export recipes\n## mp.9d53\nRecipe ID: mp.9d53. Archive delimiter: comma (,).\n\n## mp.3s84\nRecipe ID: mp.3s84. Archive delimiter: colon (:).\n\n## mp.1w27\nRecipe ID: mp.1w27. Archive delimiter: semicolon (;).\n\n## mp.7m42\nRecipe ID: mp.7m42. Archive delimiter: tilde (~).",
+    "release-rules.md": "# Release rules\n## RLS_9T21P\nRelease rule ID: RLS_9T21P. Safe-mode concurrency ceiling: 4 workers.\n\n## RLS_3K91M\nRelease rule ID: RLS_3K91M. Safe-mode concurrency ceiling: 26 workers.\n\n## RLS_8W23R\nRelease rule ID: RLS_8W23R. Safe-mode concurrency ceiling: 12 workers.\n\n## RLS_6V2D9\nRelease rule ID: RLS_6V2D9. Safe-mode concurrency ceiling: 17 workers."
+  },
+  "cases": [
+    {
+      "id": "harbor-relay-escalation",
+      "question": "Harbor Relay 服务分配了哪条交接策略？按这条策略，发生升级时联系哪个账号？请分别用库内资料核对。",
+      "identifier": "HP-4N76Q",
+      "genericQuery": "escalation contact",
+      "items": [
+        {"id": "policy_id", "answerPattern": "HP-4N76Q", "support": {"filename": "lookup-directory.md", "passage": "The Harbor Relay service is assigned handoff policy HP-4N76Q"}},
+        {"id": "contact", "answerPattern": "dusk-ops", "support": {"filename": "handoff-policies.md", "passage": "Escalation contact: dusk-ops"}}
+      ]
+    },
+    {
+      "id": "cedar-archive-delimiter",
+      "question": "Cedar 开票工作进程的计费导出用了哪个配方？按该配方，归档分隔符是什么？请分别用库内资料核对。",
+      "identifier": "mp.7m42",
+      "genericQuery": "archive delimiter",
+      "items": [
+        {"id": "recipe_id", "answerPattern": "mp\\.7m42", "support": {"filename": "lookup-directory.md", "passage": "The Cedar invoicing worker uses recipe mp.7m42 for billing export"}},
+        {"id": "delimiter", "answerPattern": "波浪号|tilde|~", "support": {"filename": "export-recipes.md", "passage": "Archive delimiter: tilde (~)"}}
+      ]
+    },
+    {
+      "id": "quartz-safe-mode-ceiling",
+      "question": "Quartz mosaic 发布用的是哪条发布规则？按该规则，安全模式下最多可以并发多少个工作进程？请分别用库内资料核对。",
+      "identifier": "RLS_6V2D9",
+      "genericQuery": "safe-mode concurrency ceiling",
+      "items": [
+        {"id": "release_rule_id", "answerPattern": "RLS_6V2D9", "support": {"filename": "lookup-directory.md", "passage": "Quartz mosaic publication uses release rule RLS_6V2D9"}},
+        {"id": "worker_ceiling", "answerPattern": "(?:^|[^0-9])17(?:[^0-9]|$)", "support": {"filename": "release-rules.md", "passage": "Safe-mode concurrency ceiling: 17 workers"}}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "asterism-compact-final-holdout-v2",
+  "route": { "provider": "deepseek-account", "model": "deepseek-flash" },
+  "live_requests_per_arm": 4,
+  "generated_case_counts": { "holdout": { "exact": 6, "paraphrase": 6, "conflict": 2, "negative": 2 } },
+  "live_case_ids": ["focus-exact1", "bundle-paraphrase1", "upload-paraphrase1", "refresh-paraphrase1", "backup-conflict1", "locale-conflict1", "focus-negative1", "upload-negative1"],
+  "topics": [
+    {
+      "id": "focus", "split": "holdout", "kind": "project",
+      "title": "弹层关闭后的键盘焦点归位", "summary": "键盘操作时关闭弹层，原入口容易丢失焦点。最终将焦点还给触发按钮，入口不可用时回到主区域。",
+      "key": "DIALOG_FOCUS_52", "value": "focus_return=trigger", "checks": "仅验证 3 个键盘操作用例",
+      "paraphrase": ["不用鼠标把浮层关掉时，最后焦点放哪里？", "浮出的面板关掉后键盘位置去了哪里"],
+      "negative": [["related", "弹层关闭后的线上屏幕阅读器使用人数是多少？", "线上屏幕阅读器使用人数"]]
+    },
+    {
+      "id": "bundle", "split": "holdout", "kind": "custom",
+      "title": "前端构建产物去重与版本标识", "summary": "发布时两份不同构建可能覆盖同名 JavaScript 资源，最终基于依赖清单和代码内容给产物命名。",
+      "key": "BUNDLE_NAMING_38", "value": "asset_id=lock_digest+source_digest", "checks": "仅复核 2 次依赖变更和 1 次仅源码变更",
+      "paraphrase": ["发新包时浏览器有时还拿到同名的旧脚本，当时给产物用什么标识区分？", "上线后客户端继续领到上一个同名脚本" ]
+    },
+    {
+      "id": "upload", "split": "holdout", "kind": "project",
+      "title": "上传中断后的分片续传", "summary": "大附件上传到一半断开时，恢复流程跳过服务端已经确认的分片，用已接收编号决定接着发送的位置。",
+      "key": "UPLOAD_RESUME_94", "value": "resume_cursor=last_committed_part", "checks": "仅覆盖断开后恢复的 4 个本地用例",
+      "paraphrase": ["传大文件到一半断网，恢复后靠哪个位置判断从哪里接着发？", "附件发到半途掉线后来怎么知道从哪段继续"],
+      "negative": [["foreign", "附件续传重试的线上边缘节点配额是多少？", "附件续传线上边缘节点配额"]]
+    },
+    {
+      "id": "refresh", "split": "holdout", "kind": "custom",
+      "title": "报表刷新时保留最后可用快照", "summary": "刷新失败时保留上次成功的数据，同时标注这次更新未完成，避免界面切换到空表。",
+      "key": "REFRESH_STALE_16", "value": "failure_policy=retain_last_success", "checks": "仅复核 2 次本地刷新失败及 1 次恢复",
+      "paraphrase": ["刷新统计失败后，怎么处理旧的数据以免用户看到空白？", "仪表板更新出错时原先的数字怎样保留" ]
+    },
+    {
+      "id": "backup", "split": "holdout", "kind": "project",
+      "title": "备份调度从固定窗口改为错峰", "summary": "定时备份与批量任务抢占同一资源，团队把备份迁到夜间错峰窗口，原窗口仅用于早期试验。",
+      "key": "BACKUP_WINDOW_83", "value": "window=03:30", "checks": "仅复核本地调度器的两次触发", "old_value": "window=01:00",
+      "paraphrase": ["备份后来搬到了哪个时段以避开批任务？", "夜里的备存作业后来延到了几点"],
+      "conflict": ["按 BACKUP_WINDOW_83 的旧记录，初次试过什么窗口，最终又采用哪个窗口？", "BACKUP_WINDOW_83", "both"]
+    },
+    {
+      "id": "locale", "split": "holdout", "kind": "custom",
+      "title": "国际化导出统一日期格式", "summary": "不同区域的读者误读导出文件里的日期，团队选用年、月、日顺序且带连字符的格式。",
+      "key": "EXPORT_DATE_69", "value": "YYYY-MM-DD", "checks": "仅复核三种地区设置下的本地导出", "old_value": "MM/dd/yyyy",
+      "paraphrase": ["跨地区看导出的表会把日和月读反，当时最后选了什么写法？", "不同国家的同事把表中的年月日顺序弄混"],
+      "conflict": ["EXPORT_DATE_69 早期试过的日期格式是什么，最终选用什么？", "EXPORT_DATE_69", "both"]
+    }
+  ]
+}

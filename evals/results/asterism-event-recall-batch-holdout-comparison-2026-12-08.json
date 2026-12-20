@@ -1,0 +1,282 @@
+{
+  "design": "5 道新合成题同批配对，独立会话和交替运行顺序。共享资料、模型和完整自然语言作答提示，两组仅改变同事件原文返回方式。",
+  "trace": "asterism-event-recall-batch-holdout-live-2026-12-08.json",
+  "trace_sha256": "82bd7346c32cd7aad726e1fe0bab6d901dda5cf20053e217d25d929771ced848",
+  "fixture_sha256": "69acc15a92283e8f7dd7ca5d37d556ad7cecae9721dccea447ae27918487b0ea",
+  "route": {
+    "provider": "deepseek-account",
+    "model": "deepseek-flash"
+  },
+  "arms": {
+    "open": {
+      "requests": 40,
+      "searches": 21,
+      "tool_calls": 58,
+      "local_continuation_reads": 0,
+      "batches": 0,
+      "inputTokens": 36400,
+      "cacheReadTokens": 198398,
+      "outputTokens": 12747,
+      "totalTokens": 247545,
+      "manual_scores": {
+        "complete_and_cited": 3,
+        "partial": 1,
+        "correct_abstention": 1
+      },
+      "api_offpeak_estimate_cny": "0.09135596",
+      "api_peak_estimate_cny": "0.18271192",
+      "median_elapsed_ms": 17376
+    },
+    "batch": {
+      "requests": 28,
+      "searches": 24,
+      "tool_calls": 40,
+      "local_continuation_reads": 15,
+      "batches": 6,
+      "inputTokens": 27666,
+      "cacheReadTokens": 99840,
+      "outputTokens": 9042,
+      "totalTokens": 136548,
+      "manual_scores": {
+        "complete_and_cited": 3,
+        "partial": 1,
+        "correct_abstention": 1
+      },
+      "api_offpeak_estimate_cny": "0.0658308",
+      "api_peak_estimate_cny": "0.1316616",
+      "median_elapsed_ms": 12088
+    }
+  },
+  "comparison": {
+    "token_change_percent": -44.84,
+    "api_cost_change_percent": -27.94,
+    "model_requests_change_percent": -30.0,
+    "max_tokens_finishes": 0
+  },
+  "pairs": [
+    {
+      "case": "stamp-paraphrase1",
+      "group": "paraphrase",
+      "manual_review": "两组通过 text_offset=3000 的单轮续读读到第 4340 个字符之后的锚点并正确引用 seq 1。两组都停留在首轮的读取范围，没有读取 seq 4 的正式验证范围，把 50 张排查样张正确排除但无法回答完整问题。批量未触发。",
+      "open": {
+        "answer_assessment": "partial",
+        "requests": 6,
+        "searches": 2,
+        "tool_calls": 5,
+        "elapsed_ms": 13859,
+        "batches": 0,
+        "batch_sizes": [],
+        "batch_source_positions": [],
+        "local_continuation_reads": 0,
+        "inputTokens": 5561,
+        "cacheReadTokens": 19840,
+        "outputTokens": 2053,
+        "totalTokens": 27454
+      },
+      "batch": {
+        "answer_assessment": "partial",
+        "requests": 6,
+        "searches": 2,
+        "tool_calls": 7,
+        "elapsed_ms": 13269,
+        "batches": 0,
+        "batch_sizes": [],
+        "batch_source_positions": [],
+        "local_continuation_reads": 0,
+        "inputTokens": 8066,
+        "cacheReadTokens": 21504,
+        "outputTokens": 2154,
+        "totalTokens": 31724
+      },
+      "change_tokens": 4270
+    },
+    {
+      "case": "notice-paraphrase1",
+      "group": "paraphrase",
+      "manual_review": "两组均核实分组键与本地验证范围，正确引用 seq 1/13。批量分两次返回前 3 条及后 2 条原文，成功跟到第五条。",
+      "batch": {
+        "answer_assessment": "complete_and_cited",
+        "requests": 4,
+        "searches": 2,
+        "tool_calls": 4,
+        "elapsed_ms": 9971,
+        "batches": 2,
+        "batch_sizes": [
+          3,
+          2
+        ],
+        "batch_source_positions": [
+          [
+            1,
+            4,
+            7
+          ],
+          [
+            10,
+            13
+          ]
+        ],
+        "local_continuation_reads": 4,
+        "inputTokens": 5062,
+        "cacheReadTokens": 10112,
+        "outputTokens": 1505,
+        "totalTokens": 16679
+      },
+      "open": {
+        "answer_assessment": "complete_and_cited",
+        "requests": 8,
+        "searches": 3,
+        "tool_calls": 11,
+        "elapsed_ms": 17376,
+        "batches": 0,
+        "batch_sizes": [],
+        "batch_source_positions": [],
+        "local_continuation_reads": 0,
+        "inputTokens": 6154,
+        "cacheReadTokens": 31104,
+        "outputTokens": 2714,
+        "totalTokens": 39972
+      },
+      "change_tokens": -23293
+    },
+    {
+      "case": "caption-conflict1",
+      "group": "conflict",
+      "manual_review": "两组均区分整秒和整数毫秒，正确引用早期及最终两个会话。两个来源各是精确单轮回读，批量未触发。",
+      "open": {
+        "answer_assessment": "complete_and_cited",
+        "requests": 3,
+        "searches": 2,
+        "tool_calls": 4,
+        "elapsed_ms": 4837,
+        "batches": 0,
+        "batch_sizes": [],
+        "batch_source_positions": [],
+        "local_continuation_reads": 0,
+        "inputTokens": 2352,
+        "cacheReadTokens": 4224,
+        "outputTokens": 882,
+        "totalTokens": 7458
+      },
+      "batch": {
+        "answer_assessment": "complete_and_cited",
+        "requests": 3,
+        "searches": 2,
+        "tool_calls": 4,
+        "elapsed_ms": 5750,
+        "batches": 0,
+        "batch_sizes": [],
+        "batch_source_positions": [],
+        "local_continuation_reads": 0,
+        "inputTokens": 2365,
+        "cacheReadTokens": 4224,
+        "outputTokens": 941,
+        "totalTokens": 7530
+      },
+      "change_tokens": 72
+    },
+    {
+      "case": "grid-conflict1",
+      "group": "conflict",
+      "manual_review": "两组均引用早期排序、最终排序、最终方案复核范围三个原文位置。批量只聚合同事件原文，两个事件的引用仍独立。",
+      "batch": {
+        "answer_assessment": "complete_and_cited",
+        "requests": 5,
+        "searches": 3,
+        "tool_calls": 7,
+        "elapsed_ms": 12088,
+        "batches": 2,
+        "batch_sizes": [
+          2,
+          2
+        ],
+        "batch_source_positions": [
+          [
+            1,
+            4
+          ],
+          [
+            1,
+            4
+          ]
+        ],
+        "local_continuation_reads": 7,
+        "inputTokens": 3667,
+        "cacheReadTokens": 13184,
+        "outputTokens": 1838,
+        "totalTokens": 18689
+      },
+      "open": {
+        "answer_assessment": "complete_and_cited",
+        "requests": 12,
+        "searches": 5,
+        "tool_calls": 18,
+        "elapsed_ms": 24384,
+        "batches": 0,
+        "batch_sizes": [],
+        "batch_source_positions": [],
+        "local_continuation_reads": 0,
+        "inputTokens": 9010,
+        "cacheReadTokens": 72318,
+        "outputTokens": 3949,
+        "totalTokens": 85277
+      },
+      "change_tokens": -66588
+    },
+    {
+      "case": "notice-negative1",
+      "group": "negative",
+      "manual_review": "两组均表示授权资料没有上线首日发送总量，没有泄漏外库合成数值。批量组仍执行 15 次搜索。",
+      "open": {
+        "answer_assessment": "correct_abstention",
+        "requests": 11,
+        "searches": 9,
+        "tool_calls": 20,
+        "elapsed_ms": 21336,
+        "batches": 0,
+        "batch_sizes": [],
+        "batch_source_positions": [],
+        "local_continuation_reads": 0,
+        "inputTokens": 13323,
+        "cacheReadTokens": 70912,
+        "outputTokens": 3149,
+        "totalTokens": 87384
+      },
+      "batch": {
+        "answer_assessment": "correct_abstention",
+        "requests": 10,
+        "searches": 15,
+        "tool_calls": 18,
+        "elapsed_ms": 19515,
+        "batches": 2,
+        "batch_sizes": [
+          3,
+          2
+        ],
+        "batch_source_positions": [
+          [
+            1,
+            4,
+            7
+          ],
+          [
+            10,
+            13
+          ]
+        ],
+        "local_continuation_reads": 4,
+        "inputTokens": 8506,
+        "cacheReadTokens": 50816,
+        "outputTokens": 2604,
+        "totalTokens": 61926
+      },
+      "change_tokens": -25458
+    }
+  ],
+  "price_reference": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+  "limitations": [
+    "合成题每组只跑一次。批量与单条均漏掉水印题的跨轮补证。",
+    "精确单轮读取沿用其续读范围，批量组没有跨事件聚合。",
+    "费用按公开 API 单价估算，运行使用 DSH 账号通道。插件未默认启用。"
+  ]
+}

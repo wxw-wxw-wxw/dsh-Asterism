@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+pytest
+httpx
+sqlalchemy
+pypdfium2>=5.15.2,<6
+Pillow>=12.3,<13

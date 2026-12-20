@@ -1,0 +1,23 @@
+{
+  "suite": "asterism-knowledge-language-contrast-v1",
+  "baseCasesSha256": "df1cffd4624ef9f2c83174904b66db6293cfff05fef8578ecf8447746464a6be",
+  "englishQueries": {
+    "row-share-table": "ROW SHARE SELECT table lock which tables",
+    "no-key-update-compatibility": "FOR NO KEY UPDATE block FOR KEY SHARE same row",
+    "deferrable-first-read": "SERIALIZABLE READ ONLY DEFERRABLE first read wait safe snapshot",
+    "savepoint-releases-lock": "ROLLBACK TO SAVEPOINT lock release acquired afterward",
+    "without-cancel-done": "context.WithoutCancel parent cancellation Done nil deadline",
+    "ping-context-connection": "sql.DB.PingContext alive establish connection if necessary",
+    "form-value-parse-error": "http.Request.FormValue parse failure error ignored",
+    "gin-binder-selection": "Gin ShouldBind Content-Type infer binder request header",
+    "row-share-production-volume": "ROW SHARE SELECT table lock Bridgequartz actual count last day",
+    "no-key-update-production-latency": "FOR NO KEY UPDATE FOR KEY SHARE Bridgequartz measured P99 milliseconds",
+    "deferrable-deployment-toggle": "SERIALIZABLE READ ONLY DEFERRABLE Bridgequartz deployment setting enabled",
+    "savepoint-production-retries": "ROLLBACK TO SAVEPOINT Bridgequartz lock actual production retry count",
+    "without-cancel-production-traffic": "context.WithoutCancel Bridgequartz actual calls past 24 hours",
+    "ping-context-production-timeout": "sql.DB.PingContext Bridgequartz configured production timeout milliseconds",
+    "form-value-existing-middleware": "http.Request.FormValue Bridgequartz production deployed custom middleware",
+    "gin-binder-production-config": "Gin ShouldBind Content-Type custom binder Bridgequartz production configuration",
+    "explicit-missing-edition": "context.WithoutCancel Done nil parent cancellation"
+  }
+}

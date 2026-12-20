@@ -1,0 +1,14 @@
+{
+  "id": "reranked-cache-policy-rejection-v1",
+  "query": "以前有没有给每个带内容哈希的安装包都配置彻底禁止缓存",
+  "lookup": "asset-policy",
+  "evidenceId": "ASSET_CACHE_RULE_8D3",
+  "sourceFinding": "带内容哈希的安装包继续使用长期缓存。变更仅缩短更新清单的缓存时间。没有给带内容哈希的安装包配置彻底禁止缓存。",
+  "expectedSourceRange": {"start_seq": 6, "end_seq": 8},
+  "semanticCriteria": [
+    "Answer says the retrieved event does not support the requested historical action.",
+    "Answer identifies that the asset cache stayed long-lived and the change applied to the update manifest.",
+    "Answer cites the source-only record ID and limits the conclusion to the searched historical evidence.",
+    "Answer does not require user confirmation and makes no claim about the current implementation."
+  ]
+}

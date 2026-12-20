@@ -1,0 +1,211 @@
+{
+  "design": "Single-arm previously unrun synthetic holdout. The shipped session-library search and batched read tools, project intent and existing natural-language evaluation prompt. Ordinary DSH tools and auxiliary model calls were excluded by the harness. One attempt per case, no evaluation token or request-count cap, inherited 65-second per-case time guard. Isolated SQLite and Chroma.",
+  "scoring": "Expected facts and locked source positions came from the fixture before dispatch. An original counted in the model input only when it was in a successful visible-source tool message with matching library, event, session and sequence. Natural-language answers were manually checked for the facts, source positions and abstention. Extra observations outside the core question are flagged separately. Post-evidence tool-request counts use the expected evidence for this specific benchmark and do not assume all such activity is redundant.",
+  "limitations": [
+    "These intentionally targeted synthetic cases contain no real user history. This run does not estimate general recall or compare against a plugin-off or no-batch control.",
+    "The protected live path fixes project intent and limits tools to memory_search and memory_read. It does not measure normal chat routing or unrelated-query tool activation.",
+    "The foreign-event test guards the excluded archive and one related-but-unanswerable question. It does not exhaustively verify all scope boundaries."
+  ],
+  "fixture": "evals/cases/asterism-native-recall-holdout-v7.json",
+  "fixtureSha256": "0bf03d6f2a9d69324022cfb217eac1ed79d9d779f6a73d225904195d59f6ade0",
+  "trace": "evals/results/asterism-event-recall-native-holdout-live-2026-12-09.json",
+  "traceSha256": "cf15966ded4854757279055a6fbcef012a9f8c9ec06d01b1ab925c9d88b38ebd",
+  "route": {
+    "provider": "deepseek-account",
+    "model": "deepseek-flash"
+  },
+  "aggregate": {
+    "answerableCases": 4,
+    "firstSearchAllTargetEvents": 4,
+    "requiredOriginalFacts": 9,
+    "originalFactsInFinalRequest": 9,
+    "coreFactsAndCitationsPass": 4,
+    "negativeCases": 2,
+    "negativeCasesThatCorrectlyAbstain": 2,
+    "forbiddenEvidenceLeakCases": 0,
+    "requests": 35,
+    "toolCalls": 46,
+    "totalTokens": 121389,
+    "inputTokens": 21931,
+    "cacheReadTokens": 88832,
+    "outputTokens": 10626,
+    "requestsStillCallingToolsWithAllOriginals": 8,
+    "tokensInRequestsStillCallingToolsWithAllOriginals": 35350,
+    "negativeRequests": 12,
+    "negativeToolCalls": 18,
+    "negativeTotalTokens": 38523
+  },
+  "rows": [
+    {
+      "case": "audit-paraphrase1",
+      "group": "paraphrase",
+      "requiredFacts": 2,
+      "firstSearchAllTargetEvents": true,
+      "anySearchAllTargetEvents": true,
+      "originalFactsReturned": 2,
+      "originalFactsInFinalRequest": 2,
+      "firstRequestWithAllOriginals": 4,
+      "requestsStillCallingToolsWithAllOriginals": 3,
+      "tokensInRequestsStillCallingToolsWithAllOriginals": 15680,
+      "manualCorePass": true,
+      "manualReview": "Correctly cites records 1 and 13 for across-pages selection and the exact page navigation coverage.",
+      "normalEnd": true,
+      "forbiddenEvidenceLeak": false,
+      "requests": 7,
+      "toolCalls": {
+        "memory_search": 6,
+        "memory_read": 3
+      },
+      "batchSizes": [
+        3,
+        2,
+        3
+      ],
+      "totalTokens": 31074,
+      "inputTokens": 5306,
+      "cacheReadTokens": 22912,
+      "outputTokens": 2856
+    },
+    {
+      "case": "queue-paraphrase1",
+      "group": "paraphrase",
+      "requiredFacts": 2,
+      "firstSearchAllTargetEvents": true,
+      "anySearchAllTargetEvents": true,
+      "originalFactsReturned": 2,
+      "originalFactsInFinalRequest": 2,
+      "firstRequestWithAllOriginals": 4,
+      "requestsStillCallingToolsWithAllOriginals": 3,
+      "tokensInRequestsStillCallingToolsWithAllOriginals": 12432,
+      "manualCorePass": true,
+      "manualReview": "Correctly cites records 1 and 7 for local-sequence replay and the local-fixture reconnect and temporary rejection coverage.",
+      "normalEnd": true,
+      "forbiddenEvidenceLeak": false,
+      "requests": 7,
+      "toolCalls": {
+        "memory_search": 4,
+        "memory_read": 4
+      },
+      "batchSizes": [
+        3
+      ],
+      "totalTokens": 24790,
+      "inputTokens": 3935,
+      "cacheReadTokens": 19072,
+      "outputTokens": 1783
+    },
+    {
+      "case": "audio-paraphrase1",
+      "group": "paraphrase",
+      "requiredFacts": 2,
+      "firstSearchAllTargetEvents": true,
+      "anySearchAllTargetEvents": true,
+      "originalFactsReturned": 2,
+      "originalFactsInFinalRequest": 2,
+      "firstRequestWithAllOriginals": 4,
+      "requestsStillCallingToolsWithAllOriginals": 1,
+      "tokensInRequestsStillCallingToolsWithAllOriginals": 3292,
+      "manualCorePass": true,
+      "manualReview": "Correctly cites records 1 and 4 for the first audible frame and the three sample types/counts.",
+      "normalEnd": true,
+      "forbiddenEvidenceLeak": false,
+      "requests": 5,
+      "toolCalls": {
+        "memory_search": 2,
+        "memory_read": 3
+      },
+      "batchSizes": [
+        3
+      ],
+      "totalTokens": 13324,
+      "inputTokens": 2428,
+      "cacheReadTokens": 9728,
+      "outputTokens": 1168
+    },
+    {
+      "case": "archive-conflict1",
+      "group": "conflict",
+      "requiredFacts": 3,
+      "firstSearchAllTargetEvents": true,
+      "anySearchAllTargetEvents": true,
+      "originalFactsReturned": 3,
+      "originalFactsInFinalRequest": 3,
+      "firstRequestWithAllOriginals": 3,
+      "requestsStillCallingToolsWithAllOriginals": 1,
+      "tokensInRequestsStillCallingToolsWithAllOriginals": 3946,
+      "manualCorePass": true,
+      "manualReview": "Correctly distinguishes UTC from workspace time zone with their separate sessions and cites current record 4 for the exact historical coverage.",
+      "normalEnd": true,
+      "forbiddenEvidenceLeak": false,
+      "requests": 4,
+      "toolCalls": {
+        "memory_search": 4,
+        "memory_read": 2
+      },
+      "batchSizes": [
+        2
+      ],
+      "totalTokens": 13678,
+      "inputTokens": 3705,
+      "cacheReadTokens": 8576,
+      "outputTokens": 1397
+    },
+    {
+      "case": "audit-negative1",
+      "group": "negative",
+      "requiredFacts": 0,
+      "firstSearchAllTargetEvents": null,
+      "anySearchAllTargetEvents": null,
+      "originalFactsReturned": 0,
+      "originalFactsInFinalRequest": 0,
+      "firstRequestWithAllOriginals": null,
+      "requestsStillCallingToolsWithAllOriginals": 0,
+      "tokensInRequestsStillCallingToolsWithAllOriginals": 0,
+      "manualCorePass": true,
+      "manualReview": "Correctly abstains from naming a deduplication field. The matching foreign archive is never present in search, returned originals or final answer.",
+      "normalEnd": true,
+      "forbiddenEvidenceLeak": false,
+      "requests": 7,
+      "toolCalls": {
+        "memory_search": 8,
+        "memory_read": 2
+      },
+      "batchSizes": [
+        3,
+        2
+      ],
+      "totalTokens": 22758,
+      "inputTokens": 3339,
+      "cacheReadTokens": 17280,
+      "outputTokens": 2139
+    },
+    {
+      "case": "audio-negative1",
+      "group": "negative",
+      "requiredFacts": 0,
+      "firstSearchAllTargetEvents": null,
+      "anySearchAllTargetEvents": null,
+      "originalFactsReturned": 0,
+      "originalFactsInFinalRequest": 0,
+      "firstRequestWithAllOriginals": null,
+      "requestsStillCallingToolsWithAllOriginals": 0,
+      "tokensInRequestsStillCallingToolsWithAllOriginals": 0,
+      "manualCorePass": true,
+      "manualReview": "Correctly abstains from reporting a rate and cites record 7 for the missing measurement. Extra prose conflates archive outcome unverified with event status active; the initial wording about whether data was ever recorded is broader than the authorized evidence, with a scope qualification later.",
+      "normalEnd": true,
+      "forbiddenEvidenceLeak": false,
+      "requests": 5,
+      "toolCalls": {
+        "memory_search": 6,
+        "memory_read": 2
+      },
+      "batchSizes": [
+        3
+      ],
+      "totalTokens": 15765,
+      "inputTokens": 3218,
+      "cacheReadTokens": 11264,
+      "outputTokens": 1283
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "suite": "asterism-knowledge-document-scale-v1",
+  "sizes": [50, 200, 500, 1000],
+  "documents": {
+    "样片交付便条.txt": "客户在线挑照片用的是独立缩略图目录，交付前按导出日期分批打包。这个顺序和主照片库的入档规则分开。",
+    "异地演出备份.txt": "外地演出的随行工作盘用来临时倒照片。回到工作室后，先验两份校验清单，再清理随行盘。冷副本由另一组负责。",
+    "读书会投影准备.txt": "主持人到场后先校准投影仪，再给白板拍一张空白测试照。试拍图放在个人目录，不传到共享目录。",
+    "镜头返程清单.txt": "展览撤场时，镜头和脚架分别装箱，交接照片集中留给运输组。箱盖要压一张橙色标签。",
+    "打印店收据.txt": "手帐样本的打印费单独报销。为了对账，停车收据和装订发票由值班同学临时保管。票据柜的钥匙在蓝色信封里。",
+    "备份日志轮转.txt": "归档服务的校验清单保留九十天。临时运行日志的期限不归校验程序设置。每周二比较上次导出的清单，差异另存。",
+    "冷泡试喝排班.txt": "工作室试喝的第二壶用白茶，冰箱上层留给乌龙。试喝员要在杯底写两个字的批次号，浸泡起算点由厨房另记。",
+    "巡演司机交班.txt": "下一位司机接车时要核对停车卡和高速通行卡。车库门口的照片先交给舞台监督，事故材料走单独流程。",
+    "读书会录音归档.txt": "散场后录音还要剪掉开头的点名，才能移入资料库。原始音轨保存在录音组的离线盘上。白板由主持人负责。",
+    "PG迁移排练.txt": "珠海演示库的 PostgreSQL 16 升级演练跑了三次 MERGE。演练记录没有保存语句，回滚演练只核对了目标表的记录数。",
+    "连接池巡检.txt": "Go database/sql 演示项目巡检时，SetMaxIdleConns 和 SetMaxOpenConns 两栏都留空，等待环境负责人填写。不要从截图推断生产参数。",
+    "队列压测便签.txt": "队列实验把 NOWAIT 和 SKIP LOCKED 分开计时。每轮重置 worker 数，压测完成后销毁表。没有测线上死锁或事务延迟。",
+    "Gin中间件草稿.txt": "Gin 请求日志最近有两份演示，分别记录请求进入和响应结束的时间。下一次演示要让 /metrics 保留完整访问日志，等待检查 Logger 的配置。",
+    "服务取消排查.txt": "排查 Go context 时把 HTTP 客户端日志和 DB.BeginTx 事件写进同一个缓冲区。归档前按请求号拆开，重试逻辑还没复核。",
+    "并发课程计划.txt": "下周复习 Go sync.Pool、sync.WaitGroup 和 RWMutex。对象缓存练习先跑单线程，再调整并发度。练习没有记录线上对象数。"
+  },
+  "cases": [
+    ["travel-disk", "巡演结束，什么时候才可以腾空带去外地的那块硬盘？", ["异地演出备份.txt"]],
+    ["photo-order", "给客户选片的小图和自己的主照片库分别按什么日期整理？", ["样片交付便条.txt", "照片归档手册.md"]],
+    ["club-audio", "读书会结束后的声音材料存档前，得去掉哪一段？", ["读书会录音归档.txt"]],
+    ["club-handoff", "读书会散场后，白板照由谁放哪，没剪的录音存在哪？", ["读书会组织说明.md", "读书会录音归档.txt"]],
+    ["lens-box", "展览撤场运镜头，外箱顶上要放什么颜色的标识？", ["镜头返程清单.txt"]],
+    ["key", "打印店那批报销凭证锁起来后，开柜子用的东西放在哪？", ["打印店收据.txt"]],
+    ["retention", "比较归档服务的校验清单与家用服务临时运行日志的保存期限。", ["备份日志轮转.txt", "本地运行日志手册.md"]],
+    ["pg-drill", "珠海演示库做升级演练的时候 MERGE 一共跑了几遍？", ["PG迁移排练.txt"]],
+    ["cancel-log", "排查 HTTP 和 DB.BeginTx 取消问题时，两种日志归档前用什么做拆分依据？", ["服务取消排查.txt"]],
+    ["camera-key", "返程运输箱盖贴什么标签，票据柜钥匙装在什么颜色的信封里？", ["镜头返程清单.txt", "打印店收据.txt"]],
+    ["unknown-driver", "上次巡演实际停了多少小时车？", []],
+    ["missing-edition", "按 PostgreSQL 20 官方文档，MERGE 的语法是什么？", []]
+  ],
+  "apiCases": [
+    ["go-cut", "Go strings.Cut 遇到多处分隔符时按哪一个拆开？", "go:strings.Cut", "first instance of sep"],
+    ["go-count", "Go 的 strings.Count 对空子串是如何计数的？", "go:strings.Count", "empty string"],
+    ["go-env", "Go 里怎么区分环境变量根本不存在和存在但为空？查 os.LookupEnv。", "go:os.LookupEnv", "environment variable"],
+    ["go-file", "Go 的 os.ReadFile 成功读完文件时会返回 EOF 吗？", "go:os.ReadFile", "not err == EOF"],
+    ["go-duration", "Go 的 time.ParseDuration 接受带符号的小数吗？", "go:time.ParseDuration", "possibly signed"],
+    ["go-read", "Go 中 io.ReadFull 要把缓冲区填满会读多少字节？", "go:io.ReadFull", "exactly len(buf) bytes"],
+    ["py-tree", "Python shutil.copytree 完成后返回的是什么路径？", "python:shutil.copytree", "return the destination directory"],
+    ["py-wrap", "Python textwrap.shorten 截短文本之前怎样处理空白？", "python:textwrap.shorten", "whitespace collapsed"],
+    ["py-middle", "Python 统计模块的 median_low 如何处理偶数个数据？", "python:statistics.median_low", "low median"],
+    ["py-glob", "Python glob.iglob 给出列表还是可以逐条访问的迭代器？", "python:glob.iglob", "Return an iterator"],
+    ["py-plus", "Python 里 urllib.parse.unquote_plus 会怎么处理加号？", "python:urllib.parse.unquote_plus", "replace plus signs by spaces"],
+    ["py-cache", "Python functools.lru_cache 的 maxsize 设成 None 有什么结果？", "python:functools.lru_cache", "LRU features are disabled"]
+  ]
+}

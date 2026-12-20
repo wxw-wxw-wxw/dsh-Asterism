@@ -1,0 +1,108 @@
+{
+  "suite": "asterism-knowledge-adaptive-contrast-v1",
+  "manifestSha256": "dd65d80e4f30052bae835dff959d751d7892eafa0bff9aba50297fd086231350",
+  "cases": [
+    {
+      "id": "row-share-table",
+      "query": "ROW SHARE SELECT table lock 哪些表",
+      "scope": {"source_product": "postgresql", "source_release": "17"},
+      "claims": [{"file": "postgresql-17-locking.md", "contains": "The SELECT command acquires a lock of this mode on all tables on which one of the FOR UPDATE"}]
+    },
+    {
+      "id": "no-key-update-compatibility",
+      "query": "FOR NO KEY UPDATE 会阻塞 FOR KEY SHARE 同一行",
+      "scope": {"source_product": "postgresql", "source_release": "17"},
+      "claims": [{"file": "postgresql-17-locking.md", "contains": "this lock will not block SELECT FOR KEY SHARE commands that attempt to acquire a lock on the same rows"}]
+    },
+    {
+      "id": "deferrable-first-read",
+      "query": "SERIALIZABLE READ ONLY DEFERRABLE 首次读取 等待 safe snapshot",
+      "scope": {"source_product": "postgresql", "source_release": "17"},
+      "claims": [{"file": "postgresql-17-isolation.md", "contains": "If you explicitly request a SERIALIZABLE READ ONLY DEFERRABLE transaction, it will block until it can establish this fact"}]
+    },
+    {
+      "id": "savepoint-releases-lock",
+      "query": "ROLLBACK TO SAVEPOINT lock 释放 获取之后",
+      "scope": {"source_product": "postgresql", "source_release": "17"},
+      "claims": [{"file": "postgresql-17-locking.md", "contains": "the lock is released immediately if the savepoint is rolled back to"}]
+    },
+    {
+      "id": "without-cancel-done",
+      "query": "context.WithoutCancel 父取消 Done nil deadline",
+      "scope": {"source_product": "go", "source_release": "1.25"},
+      "claims": [{"file": "go-1.25-context.md", "contains": "The returned context returns no Deadline or Err, and its Done channel is nil"}]
+    },
+    {
+      "id": "ping-context-connection",
+      "query": "sql.DB.PingContext alive 必要时建立连接",
+      "scope": {"source_product": "go", "source_release": "1.25"},
+      "claims": [{"file": "go-1.25-database-sql.md", "contains": "PingContext verifies a connection to the database is still alive, establishing a connection if necessary"}]
+    },
+    {
+      "id": "form-value-parse-error",
+      "query": "http.Request.FormValue 解析失败 error 是否忽略",
+      "scope": {"source_product": "go", "source_release": "1.25"},
+      "claims": [{"file": "go-1.25-http-request.md", "contains": "if necessary and ignores any errors returned by these functions"}]
+    },
+    {
+      "id": "gin-binder-selection",
+      "query": "Gin ShouldBind Content-Type 推断 binder 请求头",
+      "scope": {"source_product": "gin", "source_release": "1.11"},
+      "claims": [{"file": "gin-1.11-guide.md", "contains": "Gin tries to infer the binder depending on the Content-Type header"}]
+    },
+    {
+      "id": "row-share-production-volume",
+      "query": "ROW SHARE SELECT table lock Bridgequartz 过去一天 实际数量",
+      "scope": {"source_product": "postgresql", "source_release": "17"},
+      "claims": []
+    },
+    {
+      "id": "no-key-update-production-latency",
+      "query": "FOR NO KEY UPDATE FOR KEY SHARE Bridgequartz 实测 P99 milliseconds",
+      "scope": {"source_product": "postgresql", "source_release": "17"},
+      "claims": []
+    },
+    {
+      "id": "deferrable-deployment-toggle",
+      "query": "SERIALIZABLE READ ONLY DEFERRABLE Bridgequartz 部署已启用开关",
+      "scope": {"source_product": "postgresql", "source_release": "17"},
+      "claims": []
+    },
+    {
+      "id": "savepoint-production-retries",
+      "query": "ROLLBACK TO SAVEPOINT Bridgequartz lock 生产实际重试次数",
+      "scope": {"source_product": "postgresql", "source_release": "17"},
+      "claims": []
+    },
+    {
+      "id": "without-cancel-production-traffic",
+      "query": "context.WithoutCancel Bridgequartz 实际调用量 过去24小时",
+      "scope": {"source_product": "go", "source_release": "1.25"},
+      "claims": []
+    },
+    {
+      "id": "ping-context-production-timeout",
+      "query": "sql.DB.PingContext Bridgequartz 线上实配 timeout milliseconds",
+      "scope": {"source_product": "go", "source_release": "1.25"},
+      "claims": []
+    },
+    {
+      "id": "form-value-existing-middleware",
+      "query": "http.Request.FormValue Bridgequartz production 已部署 自定义 middleware",
+      "scope": {"source_product": "go", "source_release": "1.25"},
+      "claims": []
+    },
+    {
+      "id": "gin-binder-production-config",
+      "query": "Gin ShouldBind Content-Type custom binder Bridgequartz 线上配置",
+      "scope": {"source_product": "gin", "source_release": "1.11"},
+      "claims": []
+    },
+    {
+      "id": "explicit-missing-edition",
+      "query": "context.WithoutCancel Done nil 父取消",
+      "scope": {"source_product": "go", "source_release": "1.24"},
+      "claims": []
+    }
+  ]
+}

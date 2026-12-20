@@ -1,0 +1,64 @@
+{
+  "id": "asterism-knowledge-tool-scope-v1",
+  "runtimeVersion": "0.2.2-rc.1",
+  "targets": [
+    {
+      "path": "node_modules/@deepseek-ai/dsh-tools/lib/index.js",
+      "originalSha256": "1889cbf718d64518dd83245d4dba1e1f080b2c5326259c3ed5b1be7a7666a2bd",
+      "patchedSha256": "c8a5aa3e70e4321a6358457dfb2ae1a884459d11ea39bfbe393761c898cc7260",
+      "hunks": [
+        {
+          "before": "\troot;\n\tguards = new ScopedLayers",
+          "after": "\troot;\n\tstepToolPolicy;\n\tstepToolExecutors = new WeakMap();\n\tstepToolSignals = new WeakMap();\n\tguards = new ScopedLayers"
+        },
+        {
+          "before": "const description = this.selectExecutor(scope).describe(this.definitions(scope, toolSet));",
+          "after": "const executor = this.stepToolExecutors.get(toolSet) ?? this.selectExecutor(scope);\n\t\t\tconst description = executor.describe(this.definitions(scope, toolSet));"
+        },
+        {
+          "before": "\tasync resolve(context) {\n\t\tconst { agent, signal } = context;\n\t\tsignal.throwIfAborted();\n\t\tconst view = this.view(agent);",
+          "after": "\tsetStepToolPolicy(select) {\n\t\tif (this.stepToolPolicy !== void 0) throw new Error(\"Only one step tool policy may be registered\");\n\t\treturn this.ctx.effect(() => {\n\t\t\tthis.stepToolPolicy = select;\n\t\t\treturn () => { this.stepToolPolicy = void 0; };\n\t\t}, \"tools.setStepToolPolicy()\");\n\t}\n\t/** Match the same native turn and session at the adapter boundary. */\n\tusesStepToolPolicy(signal, sessionId) {\n\t\treturn signal !== void 0 && sessionId !== void 0 && this.stepToolSignals.get(signal) === sessionId;\n\t}\n\tasync resolve(context) {\n\t\tconst { agent, signal } = context;\n\t\tsignal.throwIfAborted();\n\t\tconst policy = this.stepToolPolicy?.(context);\n\t\tconst view = this.view(agent);"
+        },
+        {
+          "before": "\t\tfor (const [name, definition] of view.visible) {\n\t\t\tconst registration = view.registrations.get(name);",
+          "after": "\t\tfor (const [name, definition] of view.visible) {\n\t\t\tif (policy !== void 0 && !policy.admits(definition)) continue;\n\t\t\tconst registration = view.registrations.get(name);"
+        },
+        {
+          "before": "\t\treturn Object.freeze({\n\t\t\tdispose: () => {\n\t\t\t\tclosed = true;",
+          "after": "\t\tconst toolSet = Object.freeze({\n\t\t\tdispose: () => {\n\t\t\t\tclosed = true;"
+        },
+        {
+          "before": "\t\t\t\treturn visible;\n\t\t\t}\n\t\t});\n\t}\n\t/**\n\t* Read the visible capability",
+          "after": "\t\t\t\treturn visible;\n\t\t\t}\n\t\t});\n\t\tif (policy !== void 0) {\n\t\t\tthis.stepToolExecutors.set(toolSet, policy.executor);\n\t\t\tthis.stepToolSignals.set(signal, agent.session.id);\n\t\t}\n\t\treturn toolSet;\n\t}\n\t/**\n\t* Read the visible capability"
+        },
+        {
+          "before": "if (this.selectExecutor(scope) !== executor) return \"\";",
+          "after": "if ((this.stepToolExecutors.get(toolSet) ?? this.selectExecutor(scope)) !== executor) return \"\";"
+        },
+        {
+          "before": "return this.selectExecutor(input.agent).execute(input);",
+          "after": "const executor = this.stepToolExecutors.get(input.toolSet) ?? this.selectExecutor(input.agent);\n\t\treturn executor.execute(input);"
+        }
+      ]
+    },
+    {
+      "path": "node_modules/@deepseek-ai/dsh-llm/lib/index.js",
+      "originalSha256": "8e541fc98a11897706a122fde1db42f8b2a41b3b354ba3fcb932e9a16929ac6a",
+      "patchedSha256": "436832dc962509e42d748104ef1426d963e43219a49efe12403dc0d0d7f2d0f3",
+      "hunks": [
+        {
+          "before": "const projectedTools = projectToolUpdates(projectedMessages, resolvedOptions.tools, modelInfo.toolUpdate, resolvedOptions.toolHistory);",
+          "after": "// Scoped steps use the logged active tools even on routes that replay historical declarations.\n\t\t\t\tconst activeToolsOnly = isAgentLoopRequest(options) && this.ctx.get(\"tools\")?.usesStepToolPolicy?.(options.signal, options.sessionId) === true;\n\t\t\t\tlet projectedTools = projectToolUpdates(projectedMessages, resolvedOptions.tools, activeToolsOnly ? void 0 : modelInfo.toolUpdate, resolvedOptions.toolHistory);\n\t\t\t\t// A tool-free baseline can make every later addition deferred, which addition-only routes reject.\n\t\t\t\tif (modelInfo.toolUpdate === \"addition-only\" && projectedTools.tools?.length > 0 && projectedTools.tools.every(tool => tool.deferLoading === true)) {\n\t\t\t\t\tprojectedTools = projectToolUpdates(projectedMessages, resolvedOptions.tools, void 0);\n\t\t\t\t}"
+        },
+        {
+          "before": "if (projectedMessages !== resolvedOptions.messages || projectedTools.tools !== resolvedOptions.tools) {",
+          "after": "if (activeToolsOnly || projectedMessages !== resolvedOptions.messages || projectedTools.tools !== resolvedOptions.tools) {"
+        },
+        {
+          "before": "if (Object.isFrozen(resolvedOptions)) deepFreeze(projectedOptions);",
+          "after": "if (activeToolsOnly) delete projectedOptions.toolHistory;\n\t\t\t\t\tif (Object.isFrozen(resolvedOptions)) deepFreeze(projectedOptions);"
+        }
+      ]
+    }
+  ]
+}

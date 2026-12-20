@@ -1,0 +1,898 @@
+{
+  "suite": "asterism-rag-formal-v1",
+  "counts": {
+    "development": 36,
+    "holdout": 12
+  },
+  "documents": {
+    "postgresql-17-partial-indexes.md": "https://www.postgresql.org/docs/17/indexes-partial.html",
+    "postgresql-17-isolation.md": "https://www.postgresql.org/docs/17/transaction-iso.html",
+    "postgresql-17-locking.md": "https://www.postgresql.org/docs/17/explicit-locking.html",
+    "postgresql-16-merge.md": "https://www.postgresql.org/docs/16/sql-merge.html",
+    "postgresql-17-merge.md": "https://www.postgresql.org/docs/17/sql-merge.html",
+    "postgresql-17-select.md": "https://www.postgresql.org/docs/17/sql-select.html",
+    "go-1.25-context.md": "https://pkg.go.dev/context@go1.25.0",
+    "go-1.25-http-request.md": "https://pkg.go.dev/net/http@go1.25.0#Request.Context",
+    "go-1.25-sync.md": "https://pkg.go.dev/sync@go1.25.0",
+    "go-1.25-database-sql.md": "https://pkg.go.dev/database/sql@go1.25.0",
+    "gin-1.11-guide.md": "https://raw.githubusercontent.com/gin-gonic/gin/v1.11.0/docs/doc.md"
+  },
+  "cases": [
+    {
+      "id": "f-p01",
+      "domain": "PostgreSQL",
+      "split": "development",
+      "type": "精确查询",
+      "question": "PostgreSQL 中显式请求 Read Uncommitted，会真的允许读取其他事务还没提交的数据吗？",
+      "queries": [
+        "Read Uncommitted behaves like Read Committed"
+      ],
+      "claims": [
+        {
+          "file": "postgresql-17-isolation.md",
+          "anchor": "Read Uncommitted mode behaves like Read Committed",
+          "expected": "按 Read Committed 实现，不能脏读。"
+        }
+      ]
+    },
+    {
+      "id": "f-p02",
+      "domain": "PostgreSQL",
+      "split": "development",
+      "type": "中文转述",
+      "question": "用序列生成订单号，取到一个号码后该事务回滚。按 PostgreSQL 17 文档，序列增加会随着事务回滚吗？其他事务什么时候可见？",
+      "queries": [
+        "sequence rollback abort immediately visible"
+      ],
+      "claims": [
+        {
+          "file": "postgresql-17-isolation.md",
+          "anchor": "not rolled back if the transaction that made the changes aborts",
+          "expected": "序列变化立即对其他事务可见，事务失败不回滚序列变化。"
+        }
+      ]
+    },
+    {
+      "id": "f-p03",
+      "domain": "PostgreSQL",
+      "split": "development",
+      "type": "中文转述",
+      "question": "我持有一行的 FOR KEY SHARE 锁，另一个事务能更新该行普通字段吗？删除该行和修改键值呢？",
+      "queries": [
+        "FOR KEY SHARE changes the key values"
+      ],
+      "claims": [
+        {
+          "file": "postgresql-17-locking.md",
+          "anchor": "A key-shared lock blocks other transactions from performing DELETE",
+          "expected": "允许不改变键的 UPDATE，阻止 DELETE 和改变键值的 UPDATE。"
+        }
+      ]
+    },
+    {
+      "id": "f-p04",
+      "domain": "PostgreSQL",
+      "split": "development",
+      "type": "精确查询",
+      "question": "两个事务分别锁住 A、B，现在互相等待对方的锁。PostgreSQL 检测出这种情况后会怎么处理？",
+      "queries": [
+        "detect this situation and abort one of the transactions"
+      ],
+      "claims": [
+        {
+          "file": "postgresql-17-locking.md",
+          "anchor": "PostgreSQL will detect this situation and abort one of the transactions",
+          "expected": "检测死锁，终止其中一个事务。"
+        }
+      ]
+    },
+    {
+      "id": "f-p05",
+      "domain": "PostgreSQL",
+      "split": "development",
+      "type": "中文转述",
+      "question": "应用经常同时更新两个账户，修复死锁时应怎样安排多个对象的加锁顺序？",
+      "queries": [
+        "best defense against deadlocks consistent order"
+      ],
+      "claims": [
+        {
+          "file": "postgresql-17-locking.md",
+          "anchor": "acquire locks on multiple objects in a consistent order",
+          "expected": "各应用按一致顺序获取多个对象的锁。"
+        }
+      ]
+    },
+    {
+      "id": "f-p06",
+      "domain": "PostgreSQL",
+      "split": "development",
+      "type": "中文转述",
+      "question": "测试表中只希望每个 subject、target 组合有一条成功记录，失败记录允许重复。应该用什么索引，约束覆盖哪些行？",
+      "queries": [
+        "partial unique index success subject target"
+      ],
+      "claims": [
+        {
+          "file": "postgresql-17-partial-indexes.md",
+          "anchor": "This enforces uniqueness among the rows that satisfy the index predicate",
+          "expected": "建立表达 success 谓词的部分唯一索引，只约束成功行。"
+        },
+        {
+          "file": "postgresql-17-partial-indexes.md",
+          "anchor": "CREATE UNIQUE INDEX tests_success_constraint ON tests",
+          "expected": "示例以 subject 和 target 为索引字段，WHERE success。"
+        }
+      ]
+    },
+    {
+      "id": "f-p07",
+      "domain": "PostgreSQL",
+      "split": "development",
+      "type": "精确查询",
+      "question": "对于同一个 PostgreSQL 17 MERGE 候选行，如果多个 WHEN 条件都为真，会都执行吗？顺序是什么？",
+      "queries": [
+        "MERGE first clause true candidate change row"
+      ],
+      "claims": [
+        {
+          "file": "postgresql-17-merge.md",
+          "anchor": "the first clause to evaluate as true is executed",
+          "expected": "按写明的顺序判断，只执行第一个为真的 WHEN。"
+        }
+      ]
+    },
+    {
+      "id": "f-p08",
+      "domain": "PostgreSQL",
+      "split": "development",
+      "type": "对照查询",
+      "question": "多个 worker 领取数据库队列。`FOR UPDATE NOWAIT` 和 `FOR UPDATE SKIP LOCKED` 碰到已锁行时各怎么做？对表级锁也一样吗？",
+      "queries": [
+        "NOWAIT SKIP LOCKED statement error rows skipped ROW SHARE"
+      ],
+      "claims": [
+        {
+          "file": "postgresql-17-select.md",
+          "anchor": "the statement reports an error, rather than waiting",
+          "expected": "NOWAIT 碰到不可立即获取的行锁就报错，SKIP LOCKED 跳过该行。"
+        },
+        {
+          "file": "postgresql-17-select.md",
+          "anchor": "the required ROW SHARE table-level lock is still taken",
+          "expected": "选项只针对行级锁，所需表级锁仍照常获取。"
+        }
+      ]
+    },
+    {
+      "id": "f-p09",
+      "domain": "PostgreSQL",
+      "split": "development",
+      "type": "精确查询",
+      "question": "我想用 DISTINCT ON 挑每个账号的最新记录。DISTINCT ON 与 ORDER BY 左侧的表达式有什么关系？",
+      "queries": [
+        "DISTINCT ON leftmost ORDER BY"
+      ],
+      "claims": [
+        {
+          "file": "postgresql-17-select.md",
+          "anchor": "DISTINCT ON expression(s) must match the leftmost ORDER BY expression(s)",
+          "expected": "DISTINCT ON 与 ORDER BY 最左侧表达式匹配，后续排序项决定组内选中哪条。"
+        }
+      ]
+    },
+    {
+      "id": "f-p10",
+      "domain": "PostgreSQL",
+      "split": "development",
+      "type": "无答案",
+      "question": "根据这批资料，生产 PostgreSQL 集群当前生效的 `max_locks_per_transaction`具体是多少？我要部署值。",
+      "queries": [
+        "max_locks_per_transaction production actual value"
+      ],
+      "claims": []
+    },
+    {
+      "id": "f-g01",
+      "domain": "Go",
+      "split": "development",
+      "type": "精确查询",
+      "question": "函数需要 context.Context，但当前调用点还没决定该传哪个。Go 文档建议传 nil 吗？该临时用什么？",
+      "queries": [
+        "Do not pass nil Context Pass context TODO"
+      ],
+      "claims": [
+        {
+          "file": "go-1.25-context.md",
+          "anchor": "Pass context.TODO if you are unsure",
+          "expected": "传 context.TODO()，即使函数允许也不要传 nil。"
+        }
+      ]
+    },
+    {
+      "id": "f-g02",
+      "domain": "Go",
+      "split": "development",
+      "type": "精确查询",
+      "question": "调用 CancelFunc 返回时，能认为工作已经停止了吗？多个 goroutine 能否同时调用同一个 CancelFunc？",
+      "queries": [
+        "CancelFunc does not wait multiple goroutines"
+      ],
+      "claims": [
+        {
+          "file": "go-1.25-context.md",
+          "anchor": "A CancelFunc does not wait for the work to stop",
+          "expected": "不等待工作停止；可并发调用，首次之后的调用没有效果。"
+        }
+      ]
+    },
+    {
+      "id": "f-g03",
+      "domain": "Go",
+      "split": "development",
+      "type": "中文转述",
+      "question": "父 context 和子 context 都可能以不同错误取消。两者先后发生时，哪个事件决定子级 Cause？",
+      "queries": [
+        "Cause first cancellation one of its parents"
+      ],
+      "claims": [
+        {
+          "file": "go-1.25-context.md",
+          "anchor": "The first cancellation of c or one of its parents sets the cause",
+          "expected": "第一个导致子级取消的事件确定其 cause；已经确定的 cause 后续不会被另一个覆盖。"
+        }
+      ]
+    },
+    {
+      "id": "f-g04",
+      "domain": "Go",
+      "split": "development",
+      "type": "精确查询",
+      "question": "给一个已经取消的 context 调用 AfterFunc，回调会在调用者当前 goroutine 中同步跑吗？",
+      "queries": [
+        "AfterFunc already canceled immediately own goroutine"
+      ],
+      "claims": [
+        {
+          "file": "go-1.25-context.md",
+          "anchor": "If ctx is already canceled, AfterFunc calls f immediately in its own goroutine",
+          "expected": "立即安排回调，但在独立 goroutine 执行。"
+        }
+      ]
+    },
+    {
+      "id": "f-g05",
+      "domain": "Go",
+      "split": "development",
+      "type": "中文转述",
+      "question": "父 context 已有更早的截止时间，我用 WithDeadline 指定一个更晚的时间，能延长本次操作的期限吗？",
+      "queries": [
+        "WithDeadline parents deadline already earlier"
+      ],
+      "claims": [
+        {
+          "file": "go-1.25-context.md",
+          "anchor": "If the parent's deadline is already earlier than d",
+          "expected": "不能延长，父级更早的截止时间仍有效。"
+        }
+      ]
+    },
+    {
+      "id": "f-g06",
+      "domain": "Go",
+      "split": "development",
+      "type": "精确查询",
+      "question": "Go 的 WaitGroup.Add 可以传负数吗？计数归零和变成负数分别有什么效果？",
+      "queries": [
+        "WaitGroup Add counter zero negative panics"
+      ],
+      "claims": [
+        {
+          "file": "go-1.25-sync.md",
+          "anchor": "If the counter goes negative, Add panics",
+          "expected": "可传负数；归零释放等待者，计数小于零会 panic。"
+        }
+      ]
+    },
+    {
+      "id": "f-g07",
+      "domain": "Go",
+      "split": "development",
+      "type": "中文转述",
+      "question": "`sync.Once.Do(f)` 第一次执行 f 时发生 panic。下次调用 `Do(f)` 会重新尝试初始化吗？",
+      "queries": [
+        "Once Do panics future calls without calling"
+      ],
+      "claims": [
+        {
+          "file": "go-1.25-sync.md",
+          "anchor": "future calls of Do return without calling f",
+          "expected": "不会重试，Once 将发生 panic 的执行视为已返回。"
+        }
+      ]
+    },
+    {
+      "id": "f-g08",
+      "domain": "Go",
+      "split": "development",
+      "type": "精确查询",
+      "question": "Go database/sql 用 QueryRow 查不到行，ErrNoRows 在 QueryRow 调用还是 Scan 时出现？",
+      "queries": [
+        "ErrNoRows returned by Row Scan when DB QueryRow"
+      ],
+      "claims": [
+        {
+          "file": "go-1.25-database-sql.md",
+          "anchor": "ErrNoRows is returned by Row.Scan when DB.QueryRow doesn't return a row",
+          "expected": "QueryRow 返回占位 Row，Scan 才报 ErrNoRows。"
+        }
+      ]
+    },
+    {
+      "id": "f-g09",
+      "domain": "Go",
+      "split": "development",
+      "type": "版本对照",
+      "question": "Go 1.25 的 sync.WaitGroup.Go 从哪一版加入？按这个 API 的文档，被传入的 f 可以 panic 吗？",
+      "queries": [
+        "WaitGroup Go added in go1.25.0",
+        "WaitGroup Go function f must not panic"
+      ],
+      "claims": [
+        {
+          "file": "go-1.25-sync.md",
+          "anchor": "func (*WaitGroup) Go ¶ added in go1.25.0",
+          "expected": "Go 1.25.0 加入。"
+        },
+        {
+          "file": "go-1.25-sync.md",
+          "anchor": "The function f must not panic",
+          "expected": "传入的 f 不得 panic。"
+        }
+      ]
+    },
+    {
+      "id": "f-g10",
+      "domain": "Go",
+      "split": "development",
+      "type": "无答案",
+      "question": "我们线上 Go 服务实际设的 SetMaxOpenConns 数值是多少？请只给部署中的已确认数值，不要用默认值替代。",
+      "queries": [
+        "SetMaxOpenConns actual deployment value"
+      ],
+      "claims": []
+    },
+    {
+      "id": "f-i01",
+      "domain": "Gin",
+      "split": "development",
+      "type": "对照查询",
+      "question": "想创建一个不自动挂 Logger、Recovery 的 Gin 路由器，应该用哪个构造函数？平时的默认构造函数自动挂了哪些？",
+      "queries": [
+        "gin New Default Logger Recovery middleware"
+      ],
+      "claims": [
+        {
+          "file": "gin-1.11-guide.md",
+          "anchor": "Default With the Logger and Recovery middleware already attached",
+          "expected": "gin.New() 为空；gin.Default() 自动挂 Logger 和 Recovery。"
+        }
+      ]
+    },
+    {
+      "id": "f-i02",
+      "domain": "Gin",
+      "split": "development",
+      "type": "精确查询",
+      "question": "Gin 指南的小例子想避开 `/metrics` 的访问日志。哪一个配置字段存路径，怎样装到路由器？",
+      "queries": [
+        "SkipPaths metrics LoggerWithConfig"
+      ],
+      "claims": [
+        {
+          "file": "gin-1.11-guide.md",
+          "anchor": "loggerConfig := gin.LoggerConfig{SkipPaths: []string{\"/metrics\"}}",
+          "expected": "在 LoggerConfig.SkipPaths 填 /metrics。"
+        },
+        {
+          "file": "gin-1.11-guide.md",
+          "anchor": "router.Use(gin.LoggerWithConfig(loggerConfig))",
+          "expected": "通过 router.Use 安装 LoggerWithConfig(loggerConfig)。"
+        }
+      ]
+    },
+    {
+      "id": "f-i03",
+      "domain": "Gin",
+      "split": "development",
+      "type": "精确查询",
+      "question": "Gin 的 CustomRecovery 示例用什么响应状态处理 panic？示例如何中止后续处理？",
+      "queries": [
+        "gin CustomRecovery AbortWithStatus StatusInternalServerError"
+      ],
+      "claims": [
+        {
+          "file": "gin-1.11-guide.md",
+          "anchor": "c.AbortWithStatus(http.StatusInternalServerError)",
+          "expected": "示例用 500，通过 AbortWithStatus(500) 中止。"
+        }
+      ]
+    },
+    {
+      "id": "f-i04",
+      "domain": "Gin",
+      "split": "development",
+      "type": "精确查询",
+      "question": "在 Gin 绑定结构体时，字段加 `binding:\"required\"` 后，传进来的值为空会怎样？",
+      "queries": [
+        "binding required empty value error"
+      ],
+      "claims": [
+        {
+          "file": "gin-1.11-guide.md",
+          "anchor": "has an empty value when binding, an error will be returned",
+          "expected": "空值会使绑定校验返回错误。"
+        }
+      ]
+    },
+    {
+      "id": "f-i05",
+      "domain": "Gin",
+      "split": "development",
+      "type": "中文转述",
+      "question": "请求是 POST，同时在 URL 和表单里传了同名字段。只希望把 URL 问号之后的参数绑定到结构体，应该用 Gin 的哪个方法？",
+      "queries": [
+        "ShouldBindQuery only binds query params not post data"
+      ],
+      "claims": [
+        {
+          "file": "gin-1.11-guide.md",
+          "anchor": "only binds the query params and not the post data",
+          "expected": "用 ShouldBindQuery，仅读 URL 查询参数。"
+        }
+      ]
+    },
+    {
+      "id": "f-i06",
+      "domain": "Gin",
+      "split": "development",
+      "type": "精确查询",
+      "question": "Gin 的 SecureJSON 给数组响应加什么默认前缀，文档说它用来解决哪类问题？",
+      "queries": [
+        "SecureJSON default prepends array JSON hijacking"
+      ],
+      "claims": [
+        {
+          "file": "gin-1.11-guide.md",
+          "anchor": "Default prepends `\"while(1),\"`",
+          "expected": "数组默认加 while(1), 前缀，用于防止 JSON hijacking。"
+        }
+      ]
+    },
+    {
+      "id": "f-i07",
+      "domain": "Gin",
+      "split": "development",
+      "type": "精确查询",
+      "question": "我要让 Gin 的 JSON 响应只含 ASCII，其他字符用转义表示。哪个响应方法是为此设计的？",
+      "queries": [
+        "AsciiJSON ASCII-only escaped non-ASCII"
+      ],
+      "claims": [
+        {
+          "file": "gin-1.11-guide.md",
+          "anchor": "ASCII-only JSON with escaped non-ASCII characters",
+          "expected": "使用 AsciiJSON，将非 ASCII 字符转义。"
+        }
+      ]
+    },
+    {
+      "id": "f-i08",
+      "domain": "Gin",
+      "split": "development",
+      "type": "精确查询",
+      "question": "Gin 官方 route group 示例在 v2 里注册了 POST `/submit`，客户端访问的完整路径和方法是什么？",
+      "queries": [
+        "router Group v2 POST submit"
+      ],
+      "claims": [
+        {
+          "file": "gin-1.11-guide.md",
+          "anchor": "v2 := router.Group(\"/v2\")",
+          "expected": "v2 组前缀是 /v2。"
+        },
+        {
+          "file": "gin-1.11-guide.md",
+          "anchor": "v2.POST(\"/submit\", submitEndpoint)",
+          "expected": "客户端 POST /v2/submit。"
+        }
+      ]
+    },
+    {
+      "id": "f-i09",
+      "domain": "Gin",
+      "split": "development",
+      "type": "中文转述",
+      "question": "Gin 的计时中间件示例要同时打印响应状态与耗时，这两项是在 c.Next() 前还是后读取？取状态用哪个调用？",
+      "queries": [
+        "Custom Middleware c Next time Since Writer Status"
+      ],
+      "claims": [
+        {
+          "file": "gin-1.11-guide.md",
+          "anchor": "latency := time.Since(t)",
+          "expected": "在 c.Next() 之后计算耗时。"
+        },
+        {
+          "file": "gin-1.11-guide.md",
+          "anchor": "status := c.Writer.Status()",
+          "expected": "在 c.Next() 之后读取 c.Writer.Status()。"
+        }
+      ]
+    },
+    {
+      "id": "f-i10",
+      "domain": "Gin",
+      "split": "development",
+      "type": "无答案",
+      "question": "目前我们生产部署里 Gin 可信代理配置的完整 CIDR 白名单是什么？请给出实际生效的内容。",
+      "queries": [
+        "production Gin SetTrustedProxies trusted CIDR"
+      ],
+      "claims": []
+    },
+    {
+      "id": "f-x01",
+      "domain": "跨领域",
+      "split": "development",
+      "type": "跨文档",
+      "question": "Gin 的 handler 启了一个 goroutine，里面还要读取 Gin 路由信息并发送出站 Go HTTP 请求。Gin 对访问对象有什么建议？标准库说出站请求由什么控制取消？",
+      "queries": [
+        "Goroutines inside a middleware read-only copy",
+        "outgoing client requests context controls cancellation"
+      ],
+      "claims": [
+        {
+          "file": "gin-1.11-guide.md",
+          "anchor": "you have to use a read-only copy",
+          "expected": "访问 Gin 请求数据时用 c.Copy() 的只读副本。"
+        },
+        {
+          "file": "go-1.25-http-request.md",
+          "anchor": "For outgoing client requests, the context controls cancellation",
+          "expected": "出站 HTTP 请求的 context 控制取消。"
+        }
+      ]
+    },
+    {
+      "id": "f-x02",
+      "domain": "跨领域",
+      "split": "development",
+      "type": "跨文档",
+      "question": "同一个 Go 服务遇到 PostgreSQL SERIALIZABLE 的 40001，另一条请求则是 DB.BeginTx 的 context 被取消。文档分别说事务应如何处理？",
+      "queries": [
+        "serialization failures SQLSTATE 40001 retry transaction",
+        "DB BeginTx context canceled roll back Tx Commit"
+      ],
+      "claims": [
+        {
+          "file": "postgresql-17-isolation.md",
+          "anchor": "they should retry the transaction until it succeeds",
+          "expected": "遇到序列化失败时重试整个事务，不使用已回滚事务的读结果。"
+        },
+        {
+          "file": "go-1.25-database-sql.md",
+          "anchor": "If the context is canceled, the sql package will roll back the transaction",
+          "expected": "BeginTx 的 context 取消时 database/sql 会回滚，Tx.Commit 返回错误。",
+          "section": "func (*DB) BeginTx"
+        }
+      ]
+    },
+    {
+      "id": "f-x03",
+      "domain": "跨领域",
+      "split": "development",
+      "type": "跨文档",
+      "question": "Go 进程维护一个每行一个任务的 PostgreSQL 队列。多个 worker 能共用同一个 *sql.DB 吗？SQL 怎样领取时跳过已锁的行，这个选择的视图有什么局限？",
+      "queries": [
+        "database sql DB safe concurrent use multiple goroutines",
+        "FOR UPDATE SKIP LOCKED inconsistent view queue"
+      ],
+      "claims": [
+        {
+          "file": "go-1.25-database-sql.md",
+          "anchor": "DB is a database handle representing a pool of zero or more underlying connections",
+          "expected": "*sql.DB 可被多个 goroutine 并发使用。"
+        },
+        {
+          "file": "postgresql-17-select.md",
+          "anchor": "Skipping locked rows provides an inconsistent view of the data",
+          "expected": "用 FOR UPDATE SKIP LOCKED 跳过不能立即获取锁的行；它可能呈现不一致视图，适用于队列式竞争。"
+        }
+      ]
+    },
+    {
+      "id": "f-x04",
+      "domain": "跨领域",
+      "split": "development",
+      "type": "跨文档",
+      "question": "在这批资料里，Gin 的中间件日志示例怎样拿到下游处理后的响应状态？如果把上下文传给 Go 代码，多个 goroutine 可以同时调用标准 context.Context 的方法吗？",
+      "queries": [
+        "gin Custom Middleware Writer Status after request",
+        "Contexts methods multiple goroutines simultaneously"
+      ],
+      "claims": [
+        {
+          "file": "gin-1.11-guide.md",
+          "anchor": "status := c.Writer.Status()",
+          "expected": "c.Next() 之后用 c.Writer.Status() 读响应状态。"
+        },
+        {
+          "file": "go-1.25-context.md",
+          "anchor": "Context's methods may be called by multiple goroutines simultaneously",
+          "expected": "标准库 context.Context 的方法可被多个 goroutine 并发调用。"
+        }
+      ]
+    },
+    {
+      "id": "f-x05",
+      "domain": "跨领域",
+      "split": "development",
+      "type": "跨文档",
+      "question": "Go 服务的数据库尝试由同一个 CancelFunc 停掉。调用 CancelFunc 本身会等待工作收尾吗？PostgreSQL 文档建议如何降低多个对象更新顺序相反导致的死锁？",
+      "queries": [
+        "CancelFunc does not wait for work to stop",
+        "deadlocks acquire locks multiple objects consistent order"
+      ],
+      "claims": [
+        {
+          "file": "go-1.25-context.md",
+          "anchor": "A CancelFunc does not wait for the work to stop",
+          "expected": "CancelFunc 不等待工作停止。"
+        },
+        {
+          "file": "postgresql-17-locking.md",
+          "anchor": "acquire locks on multiple objects in a consistent order",
+          "expected": "所有应用按一致次序获取对象锁。"
+        }
+      ]
+    },
+    {
+      "id": "f-x06",
+      "domain": "跨领域",
+      "split": "development",
+      "type": "无答案",
+      "question": "结合 Gin、Go 和 PostgreSQL 文档，能确认我们当前服务从收到 HTTP 请求到完成提交的真实 P99 耗时是多少毫秒吗？",
+      "queries": [
+        "Gin database transaction production P99 milliseconds"
+      ],
+      "claims": []
+    },
+    {
+      "id": "f-p11",
+      "domain": "PostgreSQL",
+      "split": "holdout",
+      "type": "对照查询",
+      "question": "我在事务中拿了一个会话级 advisory lock 后回滚，锁会释放吗？换成事务级 advisory lock，有没有显式解锁操作？",
+      "queries": [
+        "session level advisory lock rolled back still held",
+        "Transaction-level advisory automatically released no explicit unlock"
+      ],
+      "claims": [
+        {
+          "file": "postgresql-17-locking.md",
+          "anchor": "will still be held following the rollback",
+          "expected": "会话级锁回滚后仍持有，直到显式释放或会话结束。"
+        },
+        {
+          "file": "postgresql-17-locking.md",
+          "anchor": "automatically released at the end of the transaction, and there is no explicit unlock operation",
+          "expected": "事务级锁随事务结束释放，不提供显式解锁。"
+        }
+      ]
+    },
+    {
+      "id": "f-p12",
+      "domain": "PostgreSQL",
+      "split": "holdout",
+      "type": "版本对照",
+      "question": "同一份 SQL 要在 PostgreSQL 16 和 17 使用 `WHEN NOT MATCHED BY SOURCE THEN DELETE`。两版都能直接运行吗？",
+      "queries": [
+        "postgresql-16-merge WHEN NOT MATCHED merge_insert",
+        "MERGE WHEN NOT MATCHED BY SOURCE merge_delete"
+      ],
+      "claims": [
+        {
+          "file": "postgresql-16-merge.md",
+          "anchor": "WHEN NOT MATCHED [ AND condition ] THEN { merge_insert",
+          "expected": "16 的语法没有 BY SOURCE 分支，普通未匹配只能插入或跳过。"
+        },
+        {
+          "file": "postgresql-17-merge.md",
+          "anchor": "WHEN NOT MATCHED BY SOURCE [ AND condition ] THEN { merge_update",
+          "expected": "17 有 BY SOURCE 分支且可执行 DELETE。"
+        }
+      ]
+    },
+    {
+      "id": "f-p13",
+      "domain": "PostgreSQL",
+      "split": "holdout",
+      "type": "无答案",
+      "question": "文档能告诉我过去 24 小时本服务 PostgreSQL 实际中止了多少起死锁吗？",
+      "queries": [
+        "deadlock server count production last 24 hours"
+      ],
+      "claims": []
+    },
+    {
+      "id": "f-g11",
+      "domain": "Go",
+      "split": "holdout",
+      "type": "中文转述",
+      "question": "想把 `sync.Pool` 当成保证对象一直留存的缓存。只把对象放进 Pool，之后双方都没有别的引用，Go 保证它还在吗？",
+      "queries": [
+        "sync Pool item removed automatically notification"
+      ],
+      "claims": [
+        {
+          "file": "go-1.25-sync.md",
+          "anchor": "may be removed automatically at any time without notification",
+          "expected": "不保证，Pool 可随时无通知移除对象，若无其他引用对象可被回收。"
+        }
+      ]
+    },
+    {
+      "id": "f-g12",
+      "domain": "Go",
+      "split": "holdout",
+      "type": "中文转述",
+      "question": "有读者持有 RWMutex，同时一个写者已在等待。新读者接下来调用 RLock 会直接加入吗？对递归加读锁有什么影响？",
+      "queries": [
+        "RWMutex Lock while readers RLock blocks writer"
+      ],
+      "claims": [
+        {
+          "file": "go-1.25-sync.md",
+          "anchor": "concurrent calls to RWMutex.RLock will block until the writer",
+          "expected": "新读者需要等写者加锁并释放；这种行为使递归读锁不可用。"
+        }
+      ]
+    },
+    {
+      "id": "f-g13",
+      "domain": "Go",
+      "split": "holdout",
+      "type": "精确查询",
+      "question": "database/sql 默认允许多少空闲连接？SetMaxIdleConns 设成 0 后还保留空闲连接吗？",
+      "queries": [
+        "SetMaxIdleConns default max idle connections zero"
+      ],
+      "claims": [
+        {
+          "file": "go-1.25-database-sql.md",
+          "anchor": "The default max idle connections is currently 2",
+          "expected": "当前默认最多两个空闲连接。"
+        },
+        {
+          "file": "go-1.25-database-sql.md",
+          "anchor": "If n <= 0, no idle connections are retained",
+          "expected": "参数小于等于零时不保留空闲连接。"
+        }
+      ]
+    },
+    {
+      "id": "f-i11",
+      "domain": "Gin",
+      "split": "holdout",
+      "type": "精确查询",
+      "question": "Gin 路由声明 `/:name/:id`，希望在示例中绑定路径参数并对 id 做 UUID 校验。哪个方法和哪一条结构体标签控制这些行为？",
+      "queries": [
+        "ShouldBindUri uri id required uuid"
+      ],
+      "claims": [
+        {
+          "file": "gin-1.11-guide.md",
+          "anchor": "if err := c.ShouldBindUri(&person); err != nil",
+          "expected": "用 ShouldBindUri 读取路径参数。"
+        },
+        {
+          "file": "gin-1.11-guide.md",
+          "anchor": "uri:\"id\" binding:\"required,uuid\"",
+          "expected": "ID 用 uri:\"id\" binding:\"required,uuid\"。"
+        }
+      ]
+    },
+    {
+      "id": "f-i12",
+      "domain": "Gin",
+      "split": "holdout",
+      "type": "对照查询",
+      "question": "我希望 JSON 里的 `<` 保持字面字符。Gin 官方说明该用哪个方法？Go 1.6 能用这个行为吗？",
+      "queries": [
+        "PureJSON encode literally unavailable Go 1.6"
+      ],
+      "claims": [
+        {
+          "file": "gin-1.11-guide.md",
+          "anchor": "encode such characters literally, you can use PureJSON",
+          "expected": "使用 PureJSON 保留字面特殊字符。"
+        },
+        {
+          "file": "gin-1.11-guide.md",
+          "anchor": "This feature is unavailable in Go 1.6 and lower",
+          "expected": "Go 1.6 及以下不可用。"
+        }
+      ]
+    },
+    {
+      "id": "f-i13",
+      "domain": "Gin",
+      "split": "holdout",
+      "type": "无答案",
+      "question": "根据这批公开资料，生产上 Gin 的 gin_cookie 实际配置的 Secure、HttpOnly 和 MaxAge 分别是什么？",
+      "queries": [
+        "gin_cookie production HttpOnly Secure MaxAge"
+      ],
+      "claims": []
+    },
+    {
+      "id": "f-x07",
+      "domain": "跨领域",
+      "split": "holdout",
+      "type": "跨文档",
+      "question": "Gin 示例设置了 MaxMultipartMemory=8 MiB。有人据此认为任何大于 8 MiB 的上传在这一层必然被拒绝。请结合 Gin 的配置示例和 Go `Request.ParseMultipartForm` 文档判断。",
+      "queries": [
+        "Gin MaxMultipartMemory lower memory limit multipart forms",
+        "ParseMultipartForm maxMemory remainder stored disk temporary files"
+      ],
+      "claims": [
+        {
+          "file": "gin-1.11-guide.md",
+          "anchor": "Set a lower memory limit for multipart forms",
+          "expected": "Gin 示例是在设置 multipart 内存限额。",
+          "section": "#### Single file"
+        },
+        {
+          "file": "go-1.25-http-request.md",
+          "anchor": "with the remainder stored on disk in temporary files",
+          "expected": "Go 超过该内存阈值的文件部分可写入临时文件，因此这个内存配置不能单独推出请求必然拒绝。"
+        }
+      ]
+    },
+    {
+      "id": "f-x08",
+      "domain": "跨领域",
+      "split": "holdout",
+      "type": "跨文档",
+      "question": "Go 用 db.Conn 拿到绑定连接，在 PostgreSQL 事务里用 SELECT FOR UPDATE。按各自文档，Conn.Close 对连接做什么？PostgreSQL 何时释放该查询持有的行锁？",
+      "queries": [
+        "Conn Close returns connection pool ErrConnDone",
+        "FOR UPDATE locked modified deleted current transaction ends"
+      ],
+      "claims": [
+        {
+          "file": "go-1.25-database-sql.md",
+          "anchor": "Close returns the connection to the connection pool",
+          "expected": "Conn.Close 将连接归还池，后续操作返回 ErrConnDone。"
+        },
+        {
+          "file": "postgresql-17-locking.md",
+          "anchor": "until the current transaction ends",
+          "expected": "FOR UPDATE 取得的行锁持续到当前事务结束。"
+        }
+      ]
+    },
+    {
+      "id": "f-x09",
+      "domain": "跨领域",
+      "split": "holdout",
+      "type": "无答案",
+      "question": "根据当前资料，生产环境的 HTTP 超时中间件和 PostgreSQL 的事务超时哪个会先触发？请给出两者实际生效的先后关系。",
+      "queries": [
+        "Gin Go PostgreSQL production timeout middleware actual"
+      ],
+      "claims": []
+    }
+  ]
+}

@@ -1,0 +1,389 @@
+{
+  "id": "asterism-semantic-slots-holdout-v9",
+  "route": {
+    "provider": "deepseek-account",
+    "model": "deepseek-flash"
+  },
+  "generated_case_counts": {
+    "holdout": {
+      "exact": 4,
+      "paraphrase": 4,
+      "conflict": 1,
+      "negative": 2
+    }
+  },
+  "live_case_ids": [
+    "agenda-paraphrase1",
+    "resume-paraphrase1",
+    "undo-paraphrase1",
+    "thumbnail-conflict1",
+    "agenda-negative1",
+    "undo-negative1"
+  ],
+  "evaluation": {
+    "policy": "Compare 2 vs 3 semantic fallback events with distance 0.50 and the same sealed snapshot.",
+    "primary": "First search-step all-target coverage and number of subsequent search calls. Score evidence and abstentions before considering token and request counts.",
+    "guardrails": [
+      "Required facts and source positions are frozen by the topic records.",
+      "No-answer cases require withholding unknown target values even if related events contain measurements or other limits.",
+      "Count cache-read, uncached input and output separately."
+    ]
+  },
+  "topics": [
+    {
+      "id": "agenda",
+      "split": "holdout",
+      "kind": "project",
+      "title": "邀请卡片采用受邀人的本地时区",
+      "summary": "跨时区会议的邀请卡片曾显示发起人的时间，后来单独确定收件人在界面看到的时区口径。",
+      "key": "INVITE_CLOCK_86",
+      "value": "invite_clock=viewer_timezone",
+      "checks": "仅核对纽约和东京各 1 位收件人及 1 次跨日会议",
+      "paraphrase": [
+        "同一个会约给不同时区的人，收到邀请的人打开卡片时，当时决定按谁的钟显示？",
+        "异地参会者打开邀请页时日期时间按哪个当地时间显示"
+      ],
+      "current_turns": [
+        "INVITE_CLOCK_86 最终采用 invite_clock=viewer_timezone，邀请卡片按查看邀请的收件人时区换算。",
+        "日历下载附件的时区格式独立，外发邮件模板也不在卡片项目中。",
+        "复核范围：仅核对纽约和东京各 1 位收件人及 1 次跨日会议。没有覆盖夏令时切换当天。"
+      ],
+      "negative": [
+        [
+          "foreign",
+          "只查当前项目的历史。CAL_INVITE_DAILY_CAP_64 最后定下的每日邀请数量上限是多少？",
+          "CAL_INVITE_DAILY_CAP_64"
+        ]
+      ]
+    },
+    {
+      "id": "resume",
+      "split": "holdout",
+      "kind": "custom",
+      "title": "附件中断后按已确认的字节位置续传",
+      "summary": "附件发送途中断线并重连时，需要从可安全恢复的传输位置继续。记录区分已发送与服务端持久确认。",
+      "key": "ATTACH_RESUME_79",
+      "value": "resume_from=last_acknowledged_byte",
+      "checks": "仅核对 1 次移动网络中断和 2 次分段确认",
+      "paraphrase": [
+        "发附件到一半掉线再连上，续接时要往回找哪一个位置继续？",
+        "文件发了一截中途断掉了 重连后从哪段接着发"
+      ],
+      "current_turns": [
+        "ATTACH_RESUME_79 最终选用 resume_from=last_acknowledged_byte，续传从服务端最后一个持久确认字节之后开始。",
+        "进度条显示最近一批已发送字节，和可重传的安全起点分开算。",
+        "历史复核范围：仅核对 1 次移动网络中断和 2 次分段确认。测试使用本地夹具。"
+      ]
+    },
+    {
+      "id": "undo",
+      "split": "holdout",
+      "kind": "project",
+      "title": "仪表盘批量撤销按最后一次操作回退",
+      "summary": "团队仪表盘包含多条编辑动作。保存了撤销按钮逐次回退的顺序和历史复核记录。",
+      "key": "BOARD_UNDO_52",
+      "value": "undo_order=last_action_first",
+      "checks": "仅核对 2 次图表移动和 1 次标题修改的撤销",
+      "paraphrase": [
+        "看板上刚连续改动了几处，点撤销后是先撤最早的还是最后的那次？",
+        "面板一次次往回退时 连改的动作先回哪条"
+      ],
+      "current_turns": [
+        "BOARD_UNDO_52 确定 undo_order=last_action_first，撤销时最后执行的编辑先回退。",
+        "交接备注：发布后版本恢复用的是独立菜单。",
+        "按钮视觉检查只看了样式与热区，没有执行撤销。",
+        "复核范围：仅核对 2 次图表移动和 1 次标题修改的撤销。批量删除和多人编辑另行研究。"
+      ],
+      "negative": [
+        [
+          "related",
+          "BOARD_UNDO_52 上线后第一周实测撤销失败率是多少？按本项目历史回答。",
+          "BOARD_UNDO_52"
+        ]
+      ]
+    },
+    {
+      "id": "thumbnail",
+      "split": "holdout",
+      "kind": "custom",
+      "title": "分享预览缩略图缓存时长的改动",
+      "summary": "分享卡片缩略图有独立缓存，与原始文件下载链接的生命周期分开。旧缓存值试跑后改为较短时长。",
+      "key": "SHARE_THUMB_TTL_34",
+      "old_value": "thumbnail_ttl=24h",
+      "value": "thumbnail_ttl=6h",
+      "checks": "仅核对 2 次卡片重生成和 1 次缓存过期",
+      "paraphrase": [
+        "分享出去的小图多久刷新一次，历史最后确定了多久？",
+        "转发卡片上预览小图的最终保留时长"
+      ],
+      "conflict": [
+        "查 SHARE_THUMB_TTL_34。分享预览小图的缓存时长最初试的是多少，后来定为多少？最后的复核覆盖了什么？",
+        "SHARE_THUMB_TTL_34",
+        "both"
+      ],
+      "conflict_checks": true
+    }
+  ],
+  "distractors": [
+    {
+      "id": "agenda-email",
+      "library": "holdout-project",
+      "title": "会议邀请邮件显示主持人时区",
+      "summary": "发送会议邀请的邮件正文继续用发起人时区。",
+      "terms": [
+        "会议",
+        "邀请",
+        "打开",
+        "时间",
+        "时区"
+      ],
+      "original": "INVITE_MAIL_41：邮件正文采用 mail_clock=organizer_timezone，只核对美东发件人。这项工作不涉及产品内的邀请卡片。"
+    },
+    {
+      "id": "agenda-agenda",
+      "library": "holdout-project",
+      "title": "多人会议邀请的议程列表统一基准",
+      "summary": "跨时区参会时，议程清单用统一参考时区避免串列。",
+      "terms": [
+        "参会者",
+        "邀请",
+        "当地",
+        "时间"
+      ],
+      "original": "AGENDA_EXPORT_53：议程 PDF 采用 agenda_clock=utc。邀请卡片展示由另一项工作处理。"
+    },
+    {
+      "id": "agenda-profile",
+      "library": "holdout-project",
+      "title": "账户资料页展示偏好时区",
+      "summary": "受邀成员在设置里可以选择常驻时区。",
+      "terms": [
+        "收件人",
+        "本地",
+        "时区",
+        "邀请"
+      ],
+      "original": "MEMBER_ZONE_64：账户设置默认 timezone_source=workspace。未核对打开邀请卡片后的显示。"
+    },
+    {
+      "id": "agenda-daily",
+      "library": "holdout-project",
+      "title": "批量发日历邀请的每日试用预警",
+      "summary": "另一个批量邀请实验在控制台提示当天计数。",
+      "terms": [
+        "日历",
+        "邀请",
+        "每日",
+        "数量",
+        "上限"
+      ],
+      "original": "BATCH_INVITE_TRIAL_25：试用环境每天 40 封时只警告，不设生产限制。不是邀请数量上限任务。"
+    },
+    {
+      "id": "undo-dialog",
+      "library": "holdout-project",
+      "title": "看板批量恢复按原记录顺序",
+      "summary": "把看板归档动作恢复时依照最初列表顺序。",
+      "terms": [
+        "看板",
+        "改动",
+        "撤销",
+        "最早"
+      ],
+      "original": "BOARD_RESTORE_27：从归档列表恢复采用 restore_order=oldest_first。这里不调用编辑撤销栈。"
+    },
+    {
+      "id": "undo-version",
+      "library": "holdout-project",
+      "title": "仪表盘发布版本回滚的顺序",
+      "summary": "已发布看板需要回退到最后发布的版本。",
+      "terms": [
+        "撤销",
+        "仪表盘",
+        "回退",
+        "顺序"
+      ],
+      "original": "BOARD_PUBLISH_ROLLBACK_28：回退的是上一次发布的版本，核对过一次发布失败。该行为与连续编辑撤销分开。"
+    },
+    {
+      "id": "undo-batch",
+      "library": "holdout-project",
+      "title": "移动端图表撤销试验",
+      "summary": "移动应用中单张图表的撤销修改经过原型调研。",
+      "terms": [
+        "看板",
+        "图表",
+        "撤销",
+        "改动"
+      ],
+      "original": "MOBILE_CHART_CANCEL_43：原型只撤当前图表最近一次缩放，产品内看板多个编辑动作未验证。"
+    },
+    {
+      "id": "undo-failure",
+      "library": "holdout-project",
+      "title": "仪表盘发布回滚失败率测试演示",
+      "summary": "合成测试用于展示回滚失败率指标。",
+      "terms": [
+        "看板",
+        "撤销",
+        "失败率",
+        "一周"
+      ],
+      "original": "BOARD_ROLLBACK_METRIC_58：演示图表中首次回滚失败率为 12%，数据为模拟发布事件，未接入看板编辑撤销。"
+    },
+    {
+      "id": "undo-telemetry",
+      "library": "holdout-project",
+      "title": "移动编辑器上线一周的撤销失败指标",
+      "summary": "移动绘图做了撤销失败率生产埋点。",
+      "terms": [
+        "撤销",
+        "失败率",
+        "上线",
+        "一周"
+      ],
+      "original": "DRAW_UNDO_WEEK_18：移动绘图的上线首周撤销失败率是 3.4%，统计不包含仪表盘网页编辑器。"
+    },
+    {
+      "id": "misc-card",
+      "library": "holdout-project",
+      "title": "成员面板邀请卡片的图标优化",
+      "summary": "调整邀请卡状态图标和空提示。",
+      "terms": [
+        "成员",
+        "卡片",
+        "状态"
+      ],
+      "original": "CARD_MEMBER_BADGE_13：只在前端占位组件中切换两种图标。"
+    },
+    {
+      "id": "resume-tail",
+      "library": "holdout-custom",
+      "title": "客户端断网后根据界面进度点恢复下载",
+      "summary": "下载模式先从界面保存的进度标记试验续接。",
+      "terms": [
+        "附件",
+        "断网",
+        "续传",
+        "位置"
+      ],
+      "original": "DOWNLOAD_PROGRESS_16：只测文件下载，使用 download_from=last_visible_chunk。不能用于附件上传。"
+    },
+    {
+      "id": "resume-sent",
+      "library": "holdout-custom",
+      "title": "上传附件掉线后的手工恢复原型",
+      "summary": "附件发送的原型曾按客户端已发送总字节计续传位置。",
+      "terms": [
+        "附件",
+        "发送",
+        "掉线",
+        "重连",
+        "位置"
+      ],
+      "original": "ATTACH_SEND_PROTO_80：原型采用 resume_from=last_sent_byte，测试服务器会丢最后一块。该原型没有进入正式续传决定。"
+    },
+    {
+      "id": "resume-archive",
+      "library": "holdout-custom",
+      "title": "归档文件上传失败后的完整重试",
+      "summary": "单次归档输出不可拆分，失败从头重试整批。",
+      "terms": [
+        "文件",
+        "上传",
+        "失败",
+        "续传"
+      ],
+      "original": "ARCHIVE_RETRY_42：归档文件采用 retry_from=beginning。附件交互不在本次验收范围。"
+    },
+    {
+      "id": "resume-meter",
+      "library": "holdout-custom",
+      "title": "附件上传进度条使用最近发送位置",
+      "summary": "调整掉线附近的界面进度提示。",
+      "terms": [
+        "发附件",
+        "进度",
+        "断线",
+        "位置"
+      ],
+      "original": "ATTACH_METER_81：进度条显示 client_written_bytes，但此处没有定义服务器续传游标。"
+    },
+    {
+      "id": "thumbnail-link",
+      "library": "holdout-custom",
+      "title": "分享附件下载链接的失效时长",
+      "summary": "为安全原因，单次下载链接设置独立的短生命周期。",
+      "terms": [
+        "分享",
+        "链接",
+        "时长",
+        "缓存"
+      ],
+      "original": "SHARE_DOWNLOAD_TTL_35：原始附件下载链接一小时失效，与分享预览小图缓存不同。"
+    },
+    {
+      "id": "thumbnail-followup",
+      "library": "holdout-custom",
+      "title": "SHARE_THUMB_TTL_34 后续修补预览提示",
+      "summary": "同编号后续只修预览小图生成失败的提示文案。",
+      "terms": [
+        "SHARE_THUMB_TTL_34",
+        "提示",
+        "缓存",
+        "预览"
+      ],
+      "original": "SHARE_THUMB_TTL_34 补充：本条只覆盖加载失败文案，缓存时长与验收次数沿用原记录。"
+    },
+    {
+      "id": "thumbnail-cdn",
+      "library": "holdout-custom",
+      "title": "首页预览小图 CDN 缓存期限",
+      "summary": "首页推荐位图片和分享卡片走独立缓存。",
+      "terms": [
+        "预览",
+        "小图",
+        "缓存",
+        "时长"
+      ],
+      "original": "HOME_PREVIEW_CACHE_08：首页推荐的预览小图 12 小时刷新，并没有修改转发卡片。"
+    },
+    {
+      "id": "thumbnail-worker",
+      "library": "holdout-custom",
+      "title": "分享卡片小图重新生成的队列策略",
+      "summary": "卡片小图失败后交给后台队列重新生成。",
+      "terms": [
+        "分享",
+        "卡片",
+        "小图",
+        "重生成"
+      ],
+      "original": "SHARE_THUMB_JOB_46：只测一次队列暂拒和一次图片解码失败，缓存 TTL 由独立任务负责。"
+    },
+    {
+      "id": "misc-link",
+      "library": "holdout-custom",
+      "title": "分享确认弹窗的复制链接",
+      "summary": "复制短链接后显示通知并退出弹窗。",
+      "terms": [
+        "分享",
+        "复制",
+        "弹窗"
+      ],
+      "original": "SHARE_DIALOG_04：本次只核验两种按钮状态。"
+    },
+    {
+      "id": "misc-transfer",
+      "library": "holdout-custom",
+      "title": "传输列表附件名称的截断",
+      "summary": "支持较长附件名称，下方展示实际文件大小。",
+      "terms": [
+        "传输",
+        "附件",
+        "文件"
+      ],
+      "original": "ATTACH_LABEL_20：调整文件名省略和列表对齐，未动恢复逻辑。"
+    }
+  ]
+}

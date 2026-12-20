@@ -1,0 +1,14 @@
+{
+  "description": "DSH Chat 意图路由固定样例，先定义预期，尚未调用真实分类模型。",
+  "cases": [
+    {"id": "debug-before-chat", "session": "a", "query": "继续看一下 cache.go 的租户隔离错误，先查写入端。", "intent": "project", "search": ["bound"], "archive": "bound"},
+    {"id": "chat-between-debug", "session": "a", "query": "换个话题，你看过《星际穿越》吗？我挺喜欢那段配乐。", "intent": "chat", "search": ["bound", "chat"], "archive": "chat"},
+    {"id": "debug-after-chat", "session": "a", "query": "回到刚才的排查，租户 ID 是不是在入队时就丢了？", "intent": "project", "search": ["bound"], "archive": "bound"},
+    {"id": "mixed-chat-and-work", "session": "a", "query": "今天好累。对了，把重试逻辑改成最多两次，改完跑一下测试。", "intent": "project", "search": ["bound"], "archive": "bound"},
+    {"id": "chat-product-feature", "session": "a", "query": "给 Chat 模块加一个导出功能，先看看现有事件接口。", "intent": "project", "search": ["bound"], "archive": "bound"},
+    {"id": "short-social", "session": "a", "query": "先不聊项目了，讲个笑话吧。", "intent": "chat", "search": ["bound", "chat"], "archive": "chat"},
+    {"id": "missing-reference", "session": "a", "query": "就按刚才的来。", "intent": "uncertain", "search": ["bound"], "archive": "bound"},
+    {"id": "manual-search-wins", "session": "b", "query": "继续实现导出，但这一轮我想只搜另一个库。", "manual_search": ["explicit"], "intent": "project", "search": ["explicit"], "archive": "bound"},
+    {"id": "plain-chat-explicit-search", "session": "b", "query": "聊聊昨天那部电影吧。", "manual_search": ["explicit"], "intent": "chat", "search": ["explicit"], "archive": "chat"}
+  ]
+}

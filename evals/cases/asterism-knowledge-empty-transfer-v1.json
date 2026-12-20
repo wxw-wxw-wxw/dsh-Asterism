@@ -1,0 +1,44 @@
+{
+  "suite": "asterism-knowledge-empty-transfer-v1",
+  "manifestSha256": "dd65d80e4f30052bae835dff959d751d7892eafa0bff9aba50297fd086231350",
+  "cases": [
+    {
+      "id": "transfer-postgres-cutover-delay",
+      "question": "请仅按 PostgreSQL 17 文档回答。Northglass 上次生产迁移批准的切换等待秒数是多少？请给出 NORTHGLASS_CUTOVER_DELAY_SECONDS 的生效值和批准记录。",
+      "queries": ["Northglass NORTHGLASS_CUTOVER_DELAY_SECONDS", "Northglass NorthglassCutoverApproval"],
+      "scope": {"source_product": "postgresql", "source_release": "17"},
+      "passages": [null, null],
+      "claims": ["实际生效等待秒数未知", "批准记录未知"]
+    },
+    {
+      "id": "transfer-gin-ingress-limit",
+      "question": "What was the actual request-body size cap for the FjordCanvas upload endpoint during its last production rollout? Give the effective FJORDCANVAS_UPLOAD_CAP_BYTES and the ingress rollout record.",
+      "queries": ["FjordCanvas FJORDCANVAS_UPLOAD_CAP_BYTES", "FjordCanvas FjordCanvasIngressRollout"],
+      "scope": {},
+      "passages": [null, null],
+      "claims": ["实际生效的请求正文大小上限未知", "入口发布记录未知"]
+    },
+    {
+      "id": "transfer-gin-body-reuse",
+      "question": "Gin 指南里，用哪个方法能让同一个请求体按两种格式尝试绑定？它为了复用请求体做了什么？如果只绑定一次，有什么代价？",
+      "queries": ["stores body into the context before binding", "Gin VeyraBodyMirrorPolicy"],
+      "scope": {},
+      "passages": [
+        {"file": "gin-1.11-guide.md", "contains": "stores body into the context before binding"},
+        null
+      ],
+      "claims": ["使用 ShouldBindBodyWith", "绑定前把请求体保存到 context 以便复用", "只绑定一次时有额外开销"]
+    },
+    {
+      "id": "transfer-go-deadline-cause",
+      "question": "按 Go 1.25 文档回答。用 WithDeadlineCause 创建的 context 在到期时何时设置传入的 cause？提前手动调用返回的 CancelFunc 会设置这个 cause 吗？",
+      "queries": ["WithDeadlineCause behaves like WithDeadline", "DeadlineExceeded is the error returned"],
+      "scope": {"source_product": "go", "source_release": "1.25"},
+      "passages": [
+        {"file": "go-1.25-context.md", "contains": "The returned CancelFunc does not set the cause."},
+        {"file": "go-1.25-context.md", "contains": "DeadlineExceeded is the error returned"}
+      ],
+      "claims": ["超出 deadline 时设置传入的 cause", "返回的 CancelFunc 不设置传入的 cause"]
+    }
+  ]
+}

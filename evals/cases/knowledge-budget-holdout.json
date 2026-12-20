@@ -1,0 +1,30 @@
+{
+  "cases": [
+    {
+      "id": "wal-concurrency-and-manual-checkpoint",
+      "question": "写一份 SQLite WAL 并发与手动检查点速查。读写能否同时进行？同一时刻最多允许几个写者？应用手动触发检查点时，默认是哪种类型？",
+      "items": [
+        {"id": "reader_writer_overlap", "answerPattern": "^(?!.*(?:不能|无法|不可以)).*(?:同时|并发)", "support": {"filename": "wal.md", "passage": "writers and readers can run at the same time"}},
+        {"id": "writer_count", "answerPattern": "(?:一|1)\\s*(?:个|名|位)?\\s*(?:写|writer)", "support": {"filename": "wal.md", "passage": "there can only be one writer at a time"}},
+        {"id": "manual_checkpoint_style", "answerPattern": "PASSIVE", "support": {"filename": "wal.md", "passage": "The default checkpoint style is PASSIVE"}}
+      ]
+    },
+    {
+      "id": "sqlite-configuration-checklist",
+      "question": "请从库内文档核对三项配置行为：WAL 自动检查点的页数阈值设成什么值会关闭自动检查点？同一数据库上的最后一个连接关闭时会不会执行检查点？外键引用动作没显式指定时默认是什么？",
+      "items": [
+        {"id": "disable_autocheckpoint", "answerPattern": "(?:零|0).*负|负.*(?:零|0)|(?:小于等于|不大于|≤|<=)\\s*0|非正", "support": {"filename": "pragma.md", "passage": "Setting the auto-checkpoint size to zero or a negative value turns auto-checkpointing off"}},
+        {"id": "last_connection", "answerPattern": "^(?!.*(?:不会|不执行|否)).*(?:会|自动执行|是)", "support": {"filename": "wal.md", "passage": "when the last database connection on a database file closes"}},
+        {"id": "default_foreign_key_action", "answerPattern": "NO ACTION", "support": {"filename": "foreign-keys.md", "passage": "If an action is not explicitly specified, it defaults to \"NO ACTION\""}}
+      ]
+    },
+    {
+      "id": "wal-threshold-and-cloud-retention",
+      "question": "请按 Knowledge 文档核对两点。WAL 自动检查点是在达到设定的 N 页时就触发，还是要严格超过 N 页？这些资料为 S3 上的 WAL 检查点备份建议保留多少天？",
+      "items": [
+        {"id": "threshold_boundary", "answerPattern": "达到|等于|不少于|≥", "support": {"filename": "pragma.md", "passage": "equals or exceeds N pages in length"}},
+        {"id": "s3_retention", "support": null}
+      ]
+    }
+  ]
+}

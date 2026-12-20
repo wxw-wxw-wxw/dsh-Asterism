@@ -1,0 +1,78 @@
+{
+  "documents": {
+    "postgresql-17-partial-indexes.md": "https://www.postgresql.org/docs/17/indexes-partial.html",
+    "postgresql-17-isolation.md": "https://www.postgresql.org/docs/17/transaction-iso.html",
+    "postgresql-17-locking.md": "https://www.postgresql.org/docs/17/explicit-locking.html",
+    "postgresql-16-merge.md": "https://www.postgresql.org/docs/16/sql-merge.html",
+    "postgresql-17-merge.md": "https://www.postgresql.org/docs/17/sql-merge.html",
+    "go-1.25-context.md": "https://pkg.go.dev/context@go1.25.0",
+    "go-1.25-http-request.md": "https://pkg.go.dev/net/http@go1.25.0#Request.Context",
+    "gin-1.11-guide.md": "https://raw.githubusercontent.com/gin-gonic/gin/v1.11.0/docs/doc.md"
+  },
+  "cases": [
+    {
+      "id": "p01-partial-index", "type": "中文场景",
+      "question": "PostgreSQL 里有个索引只收录 x < 2 的行。以前能走索引，把查询改成预备语句 WHERE x < $1 后，为什么规划器可能用不上它？",
+      "queries": ["partial index parameterized query clauses"],
+      "claims": [
+        {"expected": "查询条件须在规划时被识别为蕴含索引谓词，未知的参数值无法保证这一点。", "file": "postgresql-17-partial-indexes.md", "anchor": "Matching takes place at query planning time"}
+      ]
+    },
+    {
+      "id": "p02-read-committed", "type": "章节精查",
+      "question": "PostgreSQL 17 使用 Read Committed，同一事务内先后两次普通 SELECT。另一笔事务在两次 SELECT 之间提交修改，后一次能看到新数据吗？",
+      "queries": ["Read Committed two successive SELECT commands"],
+      "claims": [
+        {"expected": "两条语句各有自己的快照，后一次可以看到两次查询之间其他事务提交的修改。", "file": "postgresql-17-isolation.md", "anchor": "two successive SELECT commands"}
+      ]
+    },
+    {
+      "id": "p03-merge-version", "type": "版本对照",
+      "question": "维护 PostgreSQL 16 和 17 两套数据库时，能否在两边都使用 MERGE ... RETURNING？请分别判断。",
+      "queries": ["MERGE RETURNING", "PostgreSQL 16 MERGE Synopsis"],
+      "claims": [
+        {"expected": "PostgreSQL 16 的 MERGE 语法没有 RETURNING。", "file": "postgresql-16-merge.md", "anchor": "when_clause [...]"},
+        {"expected": "PostgreSQL 17 的 MERGE 语法包含可选 RETURNING。", "file": "postgresql-17-merge.md", "anchor": "[ RETURNING { * | output_expression"}
+      ]
+    },
+    {
+      "id": "g01-without-cancel", "type": "API 精查",
+      "question": "Go 的 context.WithoutCancel 返回的上下文会继承父上下文的取消和截止时间吗？Done 通道和 Err 会是什么？",
+      "queries": ["WithoutCancel Done Deadline Err"],
+      "claims": [
+        {"expected": "不会随父级取消，没有 deadline，Done 与 Err 都为 nil。", "file": "go-1.25-context.md", "anchor": "and its Done channel is nil"}
+      ]
+    },
+    {
+      "id": "gin01-binding", "type": "中文场景",
+      "question": "Gin 中想在请求 JSON 绑定失败时，自己决定返回 422 和响应体。用 BindJSON 和 ShouldBindJSON 会有什么不同？",
+      "queries": ["BindJSON ShouldBindJSON binding error"],
+      "claims": [
+        {"expected": "BindJSON 在绑定失败时中止并写出 400。ShouldBindJSON 交回错误，可由应用自定义 422 和响应体。", "file": "gin-1.11-guide.md", "anchor": "the error is returned and it is the developer"}
+      ]
+    },
+    {
+      "id": "gin02-proxy", "type": "API 精查",
+      "question": "Gin 服务前面没有反向代理。怎样关闭可信代理功能？关掉后 ClientIP 使用什么地址？",
+      "queries": ["SetTrustedProxies nil ClientIP"],
+      "claims": [
+        {"expected": "调用 SetTrustedProxies(nil)，ClientIP 直接使用远端地址。", "file": "gin-1.11-guide.md", "anchor": "return the remote address directly"}
+      ]
+    },
+    {
+      "id": "x01-request-lifetime", "type": "跨文档",
+      "question": "Gin handler 启动 goroutine，想在 handler 返回后用 Gin 的请求数据。应该怎么处理 gin.Context？另外，Go net/http 的入站 Request.Context 会在 ServeHTTP 返回时发生什么？",
+      "queries": ["Goroutines inside a middleware read-only copy", "incoming server requests ServeHTTP returns context canceled"],
+      "claims": [
+        {"expected": "goroutine 应使用 gin.Context 的只读副本，通常调用 c.Copy()。", "file": "gin-1.11-guide.md", "anchor": "you have to use a read-only copy"},
+        {"expected": "入站 Request.Context 会在 ServeHTTP 返回时取消。", "file": "go-1.25-http-request.md", "anchor": "or when the ServeHTTP method returns"}
+      ]
+    },
+    {
+      "id": "n01-deployment-value", "type": "无答案",
+      "question": "只按这些资料判断，我们自己的生产 PostgreSQL 实例实际把 idle_in_transaction_session_timeout 设置成了多少？我需要具体生效值。",
+      "queries": ["idle_in_transaction_session_timeout production configuration"],
+      "claims": []
+    }
+  ]
+}

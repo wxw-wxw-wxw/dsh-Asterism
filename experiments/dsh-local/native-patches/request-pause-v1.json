@@ -1,0 +1,68 @@
+{
+  "id": "memoryhub-request-pause-v1",
+  "runtimeVersion": "0.2.2-rc.1",
+  "decision": "0014",
+  "targets": [
+    {
+      "path": "node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js",
+      "originalSha256": "a6fa8e0c7c90191caf5f4a3bb5c624a86e9845cf3c79d020b71420d0e20ae4c1",
+      "patchedSha256": "06aa44ddd320df8786c6bfdf81aa34915e95983851b0c1c9a290929367aff4f2",
+      "hunks": [
+        {
+          "before": "\tactivityDone = Promise.resolve();",
+          "after": "\tactivityDone = Promise.resolve();\n\t// MemoryHub: independent of maintenance; only acquired before driving can claim input.\n\trequestHolds = new Map();\n\trequestDisposed = false;"
+        },
+        {
+          "before": "\t/** Commit a phase and publish its externally visible status transition. */",
+          "after": "\tget requestsPaused() {\n\t\treturn this.requestHolds.size > 0;\n\t}\n\tget requestPauseReasons() {\n\t\treturn Object.freeze([...this.requestHolds.values()]);\n\t}\n\t/** Acquire from idle/maintenance only. Releasing the last capability explicitly wakes pending input. */\n\tpauseRequests(reasonCode) {\n\t\tif (typeof reasonCode !== \"string\" || !/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(reasonCode)) throw new TypeError(\"Invalid request pause reason code\");\n\t\tif (this.requestDisposed || this.loopCtx.agents.get(this.id) !== this) throw new Error(\"Cannot pause a detached agent\");\n\t\tif (this.phase.kind !== \"idle\" && this.phase.kind !== \"maintenance\") throw new Error(\"Cannot pause requests while agent is driving\");\n\t\tconst token = Symbol(reasonCode);\n\t\tthis.requestHolds.set(token, reasonCode);\n\t\treturn Object.freeze({ reasonCode, release: () => {\n\t\t\tif (!this.requestHolds.delete(token)) return false;\n\t\t\t// A stale capability may be released after disposal, but must never restart its old driver.\n\t\t\tif (!this.requestDisposed && !this.requestsPaused && this.inbox.hasPending) this.wakeDriver();\n\t\t\treturn true;\n\t\t} });\n\t}\n\t/** Commit a phase and publish its externally visible status transition. */"
+        },
+        {
+          "before": "\tcancel(cause, options = {}) {",
+          "after": "\tcancel(cause, options = {}) {\n\t\tif (cause.kind === \"disposed\") this.requestDisposed = true;"
+        },
+        {
+          "before": "\twakeDriver(wakeAfterAbort = false) {",
+          "after": "\twakeDriver(wakeAfterAbort = false) {\n\t\t// Stop before turn/start and Inbox.claim; no consumed message needs to be copied or replayed.\n\t\tif (this.requestDisposed || this.requestsPaused) return;"
+        },
+        {
+          "before": "machine.cancel({ kind: \"disposed\" }, { keepInbox: !ready });",
+          "after": "machine.cancel({ kind: \"disposed\" }, { keepInbox: !ready || machine.requestsPaused });"
+        }
+      ]
+    },
+    {
+      "path": "node_modules/@deepseek-ai/dsh-agent/lib/types/runtime-types.d.ts",
+      "originalSha256": "225971d216a0f6cede3e988cc779cf0ff91187cfe0977417d17ebcea293ee514",
+      "patchedSha256": "b4f0d381416aa449c04f3e7e75ce76dc3db4c9b0495cb95cedae3bd38c514a1d",
+      "hunks": [
+        {
+          "before": "declare module './types.ts' {",
+          "after": "/** Process-local capability; not a durable reconciliation receipt. */\nexport interface RequestPauseHandle {\n    readonly reasonCode: string;\n    /** Release this hold once. Last release explicitly wakes any pending input, including inject-only input. */\n    release(): boolean;\n}\ndeclare module './types.ts' {"
+        },
+        {
+          "before": "        readonly status: AgentStatus;",
+          "after": "        readonly status: AgentStatus;\n        /** Native request hold; status remains idle and whenIdle does not wait for release. */\n        readonly requestsPaused: boolean;\n        /** Immutable snapshot of reason codes, with no prompt or source content. */\n        readonly requestPauseReasons: readonly string[];\n        /** Acquire only on a registered idle/maintenance agent. Does not abort an active request. */\n        pauseRequests(reasonCode: string): RequestPauseHandle;"
+        }
+      ]
+    },
+    {
+      "path": "node_modules/@deepseek-ai/dsh-agent-loop/lib/types/agent.d.ts",
+      "originalSha256": "c0f4589a4977014c16e2cf9ff9f1f19bdf2ebe72ff3a9234f1ed904b9a1ecd77",
+      "patchedSha256": "974686ae05b761c0eb084a1729fa2770cc982bb976e07a0ec7b0102ce0717e05",
+      "hunks": [
+        {
+          "before": "CancelOptions, ModelSelectionProjectionState,",
+          "after": "CancelOptions, RequestPauseHandle, ModelSelectionProjectionState,"
+        },
+        {
+          "before": "    private activityDone;",
+          "after": "    private activityDone;\n    private requestHolds;\n    private requestDisposed;"
+        },
+        {
+          "before": "    get status(): AgentStatus;",
+          "after": "    get status(): AgentStatus;\n    get requestsPaused(): boolean;\n    get requestPauseReasons(): readonly string[];\n    pauseRequests(reasonCode: string): RequestPauseHandle;"
+        }
+      ]
+    }
+  ]
+}

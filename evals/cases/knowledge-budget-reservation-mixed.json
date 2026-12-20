@@ -1,0 +1,53 @@
+{
+  "documents": {
+    "pipeline-directory.md": "# Pipeline directory\n## Seaglass telemetry\nSeaglass telemetry pipeline uses overflow configuration MX-73V8K. See that configuration for the overflow spool limit.\n\n## Linden media scrub\nThe Linden media scrub job uses instruction code sweep.6q31. See that instruction record for the staging folder.",
+    "overflow-configurations.md": "# Overflow configurations\n## MX-41A7C\nConfiguration ID: MX-41A7C. Overflow spool limit: 160 records.\n\n## MX-16P3Z\nConfiguration ID: MX-16P3Z. Overflow spool limit: 550 records.\n\n## MX-20H6W\nConfiguration ID: MX-20H6W. Overflow spool limit: 90 records.\n\n## MX-73V8K\nConfiguration ID: MX-73V8K. Overflow spool limit: 240 records.",
+    "scrub-instructions.md": "# Scrub instructions\n## sweep.1e52\nInstruction code: sweep.1e52. Staging folder: slate-staging.\n\n## sweep.2f19\nInstruction code: sweep.2f19. Staging folder: pearl-staging.\n\n## sweep.5m92\nInstruction code: sweep.5m92. Staging folder: violet-staging.\n\n## sweep.6q31\nInstruction code: sweep.6q31. Staging folder: amber-staging.",
+    "service-settings.md": "# Service settings\n## Atlas collector\nAtlas collector batch limit: 64 events.\n\n## Orchid renderer\nOrchid renderer default color mode: grayscale.",
+    "retention-and-retry.md": "# Retention and retry settings\n## BKT_54M\nCleanup policy BKT_54M keeps buckets for 36 days.\n\n## SYNC-A3K7\nTask SYNC-A3K7 permits 4 retries after a failure."
+  },
+  "cases": [
+    {
+      "id": "seaglass-overflow-spool",
+      "kind": "dependent",
+      "identifier": "MX-73V8K",
+      "preflightQueries": ["Seaglass telemetry", "MX-73V8K"],
+      "question": "Seaglass 遥测流水线用哪条溢出配置？按该配置，溢出暂存区最多允许多少条记录？请分别用库内资料核对。",
+      "items": [
+        {"id": "overflow_configuration", "answerPattern": "MX-73V8K", "support": {"filename": "pipeline-directory.md", "passage": "Seaglass telemetry pipeline uses overflow configuration MX-73V8K"}},
+        {"id": "spool_limit", "answerPattern": "(?:^|[^0-9])240(?:[^0-9]|$)", "support": {"filename": "overflow-configurations.md", "passage": "Overflow spool limit: 240 records"}}
+      ]
+    },
+    {
+      "id": "atlas-orchid-settings",
+      "kind": "independent",
+      "preflightQueries": ["Atlas collector", "Orchid renderer"],
+      "question": "请用库内资料分别核对两个独立设置：Atlas collector 单批最多收多少条事件？Orchid renderer 的默认色彩模式是什么？",
+      "items": [
+        {"id": "collector_batch_limit", "answerPattern": "(?:^|[^0-9])64(?:[^0-9]|$)", "support": {"filename": "service-settings.md", "passage": "Atlas collector batch limit: 64 events"}},
+        {"id": "renderer_color_mode", "answerPattern": "灰度|gr[ae]yscale", "support": {"filename": "service-settings.md", "passage": "Orchid renderer default color mode: grayscale"}}
+      ]
+    },
+    {
+      "id": "linden-staging-folder",
+      "kind": "dependent",
+      "identifier": "sweep.6q31",
+      "preflightQueries": ["Linden media scrub", "sweep.6q31"],
+      "question": "Linden 媒体清洗任务使用哪个指令编号？按该指令，处理中间文件的暂存目录叫什么？请分别用库内资料核对。",
+      "items": [
+        {"id": "instruction_id", "answerPattern": "sweep\\.6q31", "support": {"filename": "pipeline-directory.md", "passage": "The Linden media scrub job uses instruction code sweep.6q31"}},
+        {"id": "staging_directory", "answerPattern": "amber-staging", "support": {"filename": "scrub-instructions.md", "passage": "Staging folder: amber-staging"}}
+      ]
+    },
+    {
+      "id": "known-retention-retry-ids",
+      "kind": "independent",
+      "preflightQueries": ["BKT_54M", "SYNC-A3K7"],
+      "question": "请在库内分别核对：编号 BKT_54M 的清理策略会保留桶多少天？编号 SYNC-A3K7 的任务失败后最多可以重试几次？",
+      "items": [
+        {"id": "bucket_retention", "answerPattern": "(?:^|[^0-9])36(?:[^0-9]|$)", "support": {"filename": "retention-and-retry.md", "passage": "Cleanup policy BKT_54M keeps buckets for 36 days"}},
+        {"id": "retry_limit", "answerPattern": "(?:^|[^0-9])4(?:[^0-9]|$)", "support": {"filename": "retention-and-retry.md", "passage": "Task SYNC-A3K7 permits 4 retries after a failure"}}
+      ]
+    }
+  ]
+}

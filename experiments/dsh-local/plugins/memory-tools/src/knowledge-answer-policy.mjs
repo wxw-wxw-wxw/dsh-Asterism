@@ -1,0 +1,7 @@
+export const knowledgeBackgroundNote = 'If the retrieved passages do not establish part of the answer, state the gap. '
+  + 'Unless the user explicitly asks for a document-only answer, you may answer that part from your own knowledge under a separate heading '
+  + '"Model knowledge (not verified by these documents)" or "模型知识（未经文档验证）" in Chinese. '
+  + 'Give no Knowledge citations for model knowledge. Do not infer the user\'s actual configuration, measurements, or other private facts. '
+  + 'When you include model knowledge, end that section with one brief "Search suggestion" ("查询建议" in Chinese). '
+  + 'Name the appropriate source or document type and give a concrete search phrase for verifying the answer. Use the version from the question when known. '
+  + 'Present it as a suggested lookup and avoid invented links, document locations, or claims that the lookup was performed.'

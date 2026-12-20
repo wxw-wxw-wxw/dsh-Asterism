@@ -1,0 +1,37 @@
+{
+  "suite": "asterism-knowledge-single-term-evidence-v1",
+  "manifestSha256": "dd65d80e4f30052bae835dff959d751d7892eafa0bff9aba50297fd086231350",
+  "cases": [
+    {
+      "id": "transfer-postgres-cutover-delay",
+      "question": "请仅按 PostgreSQL 17 文档回答。Northglass 上次生产迁移批准的切换等待秒数是多少？请给出 NORTHGLASS_CUTOVER_DELAY_SECONDS 的生效值和批准记录。",
+      "scope": {"source_product": "postgresql", "source_release": "17"},
+      "queries": ["NORTHGLASS_CUTOVER_DELAY_SECONDS cutover delay", "Northglass switchover wait production migration approval record"],
+      "term": "record",
+      "hitQuery": 1,
+      "passage": {"file": "postgresql-17-select.md", "contains": "record data type"},
+      "claims": []
+    },
+    {
+      "id": "f-i05",
+      "question": "请求是 POST，同时在 URL 和表单里传了同名字段。只希望把 URL 问号之后的参数绑定到结构体，应该用 Gin 的哪个方法？",
+      "scope": {},
+      "queries": ["Gin ShouldBindQuery 只绑定 URL 查询参数", "Gin ShouldBind form-data POST 表单绑定"],
+      "term": "shouldbindquery",
+      "hitQuery": 0,
+      "passage": {"file": "gin-1.11-guide.md", "contains": "only binds the query params and not the post data"},
+      "otherPassage": {"file": "gin-1.11-guide.md", "contains": "Bind Query String or Post Data"},
+      "claims": ["使用 ShouldBindQuery，绑定 URL 查询参数并忽略 POST 表单数据"]
+    },
+    {
+      "id": "transfer-gin-body-reuse",
+      "question": "Gin 指南里，用哪个方法能让同一个请求体按两种格式尝试绑定？它为了复用请求体做了什么？如果只绑定一次，有什么代价？",
+      "scope": {},
+      "queries": ["Gin ShouldBindBodyWith 请求体 绑定 两种格式", "Gin 绑定 复用请求体 只绑定一次 代价 BodyBytesKey"],
+      "term": "shouldbindbodywith",
+      "hitQuery": 0,
+      "passage": {"file": "gin-1.11-guide.md", "contains": "stores body into the context before binding"},
+      "claims": ["使用 ShouldBindBodyWith", "绑定前把请求体放入 context 以便复用", "只绑定一次时有额外开销"]
+    }
+  ]
+}

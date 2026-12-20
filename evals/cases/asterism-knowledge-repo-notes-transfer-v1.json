@@ -1,0 +1,24 @@
+{
+  "suite": "asterism-knowledge-repo-notes-transfer-v1",
+  "repoDocs": [
+    "Asterism_Me个人记忆.md",
+    "Asterism_Me待确认建议.md",
+    "Asterism_DSH跨会话回查验收.md",
+    "Asterism_Knowledge推进日志_2026-11-17.md",
+    "Asterism_RAG正式题集与预算对照_2026-11-16.md"
+  ],
+  "cases": [
+    {"id": "permission-revoked-history", "split": "transfer", "natural": "我不再让这个聊天读取个人资料，它刚才已经看过的内容会消失吗？", "focused": "权限撤回 已经取得 会话历史", "claims": [{"file": "Asterism_Me个人记忆.md", "contains": "已经取得的结果仍存在 DSH 会话历史中"}]},
+    {"id": "memory-content-limits", "split": "transfer", "natural": "放进关于我的那条内容，两处分别能写多长？", "focused": "Me 120 字标题 1000 字正文", "claims": [{"file": "Asterism_Me个人记忆.md", "contains": "120 字标题和 1,000 字正文"}]},
+    {"id": "provenance-deletion", "split": "transfer", "natural": "保存成自己的资料后又删掉当初那段记录，我留下的那张条目还有吗？", "focused": "删除原文 清除引用 本人确认保存", "claims": [{"file": "Asterism_Me个人记忆.md", "contains": "本人确认保存的 Me 条目继续保留"}]},
+    {"id": "pending-cap", "split": "transfer", "natural": "在我去点同意之前，助手给出的个人记录草稿最多可以堆多少份？", "focused": "待确认队列 最多容纳", "claims": [{"file": "Asterism_Me待确认建议.md", "contains": "待确认队列最多容纳 20 条"}]},
+    {"id": "suggestions-skip-chat-analysis", "split": "transfer", "natural": "用约定开头让助手先拟一条个人卡片，那次交流会顺手被放进归档或者判断成闲聊吗？", "focused": "提议轮次 自动归档 Chat 意图分类", "claims": [{"file": "Asterism_Me待确认建议.md", "contains": "提议轮次不参与自动归档，也不触发 Chat 意图分类"}]},
+    {"id": "same-workspace-multiple-libraries", "split": "transfer", "natural": "同一个目录底下还绑着别的记忆集合，原生的跨会话实验里，那些记录有没有被模型看到？", "focused": "同工作区 其他库 DSH 原生", "claims": [{"file": "Asterism_DSH跨会话回查验收.md", "contains": "最终答复识别出它属于另一个项目"}]},
+    {"id": "replay-model-count", "split": "transfer", "natural": "修了原文翻页以后，助手用了几次模型请求才把回查答完？", "focused": "原文分页 修正后 模型请求 3", "claims": [{"file": "Asterism_DSH跨会话回查验收.md", "contains": "| 模型请求 | 4 | 3 |"}]},
+    {"id": "scope-indexing-independence", "split": "transfer", "natural": "查一个已能用的文档版次时，另外一版还没算完向量，会让我一直等吗？", "focused": "待索引 已经就绪 范围 片段", "claims": [{"file": "Asterism_Knowledge推进日志_2026-11-17.md", "contains": "其他范围的待索引片段不会阻止已经就绪的范围"}]},
+    {"id": "paper-download-permission", "split": "transfer", "natural": "个人记录还没点同意，另外一个有管理员权限的人能先导出个人草稿吗？", "focused": "待确认 管理员 导出 草稿", "claims": []},
+    {"id": "actual-project-account", "split": "transfer", "natural": "跨会话验收时实际登陆的是哪个内部工号账号？", "focused": "跨会话 验收 内部 工号 账号", "claims": []},
+    {"id": "quantized-throughput", "split": "transfer", "natural": "换成 Chroma 后在办公电脑上实测每分钟处理多少个真实请求？", "focused": "Chroma 迁移 实测 每分钟 实际 请求", "claims": []},
+    {"id": "index-journal-path", "split": "transfer", "natural": "这次测量向量查找速度时，线上那台机器的日志保存目录到底是哪一个？", "focused": "向量检索 线上 机器 日志 目录", "claims": []}
+  ]
+}

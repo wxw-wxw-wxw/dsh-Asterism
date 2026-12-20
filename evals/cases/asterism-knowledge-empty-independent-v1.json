@@ -1,0 +1,24 @@
+{
+  "suite": "asterism-knowledge-empty-independent-v1",
+  "manifestSha256": "dd65d80e4f30052bae835dff959d751d7892eafa0bff9aba50297fd086231350",
+  "cases": [
+    {
+      "id": "empty-go-flush-workers",
+      "question": "请按 Go 1.25 文档查，OrchidGate 生产服务现在实际用了多少个批量刷新 worker？我需要生效的 ORCHID_FLUSH_WORKERS 数值，以及哪个配置文件最终覆盖了它。",
+      "queries": ["OrchidGate ORCHID_FLUSH_WORKERS", "OrchidGate OrchidWorkerOverride"],
+      "scope": {"source_product": "go", "source_release": "1.25"}
+    },
+    {
+      "id": "empty-gin-session-policy",
+      "question": "What are the effective Secure, HttpOnly, and MaxAge settings for HarborEdge’s current production HARBOR_SESSION cookie, including the source of any environment override?",
+      "queries": ["HarborEdge HARBOR_SESSION", "HarborEdge HarborCookiePolicyOverride"],
+      "scope": {}
+    },
+    {
+      "id": "empty-postgres-failover-quorum",
+      "question": "请按 PostgreSQL 17 文档查，QuartzReplica 上一轮生产发布启用自动故障转移时实际要求几台副本确认？请给出 QUARTZ_ACK_QUORUM 的实值和对应的变更记录。",
+      "queries": ["QuartzReplica QUARTZ_ACK_QUORUM", "QuartzReplica QuartzPromotionOverride"],
+      "scope": {"source_product": "postgresql", "source_release": "17"}
+    }
+  ]
+}

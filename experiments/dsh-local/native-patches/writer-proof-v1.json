@@ -1,0 +1,71 @@
+{
+  "id": "memoryhub-writer-proof-v1",
+  "runtimeVersion": "0.2.2-rc.1",
+  "decision": "0015",
+  "targets": [
+    {
+      "path": "node_modules/@deepseek-ai/dsh-agent-loop/lib/index.js",
+      "originalSha256": "06aa44ddd320df8786c6bfdf81aa34915e95983851b0c1c9a290929367aff4f2",
+      "patchedSha256": "21e135059be3308c61d831ccb717da82c152dbd12a76aec2fa696a73729c1483",
+      "hunks": [
+        {
+          "before": "/** Drives one session through turn and step boundaries. */\nvar ReactLoopAgent",
+          "after": "// MemoryHub: only the factory can record the write handle it acquired for this exact Agent.\nconst sessionWriterBindings = new WeakMap();\n/** Drives one session through turn and step boundaries. */\nvar ReactLoopAgent"
+        },
+        {
+          "before": "\tget requestsPaused() {",
+          "after": "\t/** Process-local evidence of the exact factory-owned JSONL writer during maintenance. */\n\tconfirmSessionWriter() {\n\t\tif (this.phase.kind !== \"maintenance\" || this.phase.abort.signal.aborted || this.requestDisposed\n\t\t\t|| this.loopCtx.agents.get(this.id) !== this || this.loopCtx.sessions.get(this.id) !== this.session) return false;\n\t\tconst binding = sessionWriterBindings.get(this);\n\t\tconst persistence = this.loopCtx.get(\"sessionPersistence\");\n\t\treturn typeof binding?.providerIdentity === \"symbol\" && persistence?.identity === binding.providerIdentity\n\t\t\t&& persistence.confirmOwnedWriter?.(this.id, binding.handle) === true;\n\t}\n\tget requestsPaused() {"
+        },
+        {
+          "before": "\t\t\t\t\tmachine.cancel({ kind: \"disposed\" }, { keepInbox: !ready || machine.requestsPaused });",
+          "after": "\t\t\t\t\tsessionWriterBindings.delete(machine);\n\t\t\t\t\tmachine.cancel({ kind: \"disposed\" }, { keepInbox: !ready || machine.requestsPaused });"
+        },
+        {
+          "before": "\t\t\t\tconst created = machine = new ReactLoopAgent(loopCtx, id, agentOptions, session, projections, lastTurn);",
+          "after": "\t\t\t\tconst created = machine = new ReactLoopAgent(loopCtx, id, agentOptions, session, projections, lastTurn);\n\t\t\t\tif (stored !== void 0) sessionWriterBindings.set(created, { providerIdentity: stored.provider.identity, handle: stored.handle });"
+        },
+        {
+          "before": "\t\t\thandle: await persistence.create(session.header, {",
+          "after": "\t\t\tprovider: persistence,\n\t\t\thandle: await persistence.create(session.header, {"
+        },
+        {
+          "before": "\t\t\t\t\tstored = {\n\t\t\t\t\t\thandle,\n\t\t\t\t\t\tstoredCount: persisted.length + closers.length",
+          "after": "\t\t\t\t\tstored = {\n\t\t\t\t\t\tprovider: persistence,\n\t\t\t\t\t\thandle,\n\t\t\t\t\t\tstoredCount: persisted.length + closers.length"
+        }
+      ]
+    },
+    {
+      "path": "node_modules/@deepseek-ai/dsh-session-persistence-jsonl/lib/index.js",
+      "originalSha256": "69efef5f84dddf947032bc1425067878fa610416c8885acde2ded9b01230c9b7",
+      "patchedSha256": "1d28924e41d0e1956b859ca04a1efb73358e420b357af0ef2c1f8edaef5d5e5c",
+      "hunks": [
+        {
+          "before": "\t/**\n\t* Refusal-diagnostics hook: the absolute target path, without touching the filesystem.",
+          "after": "\t/** MemoryHub: check the exact materialized, non-closing handle and its live lease without I/O. */\n\tconfirmOwnedWriter(id, handle) {\n\t\treturn handle instanceof JsonlSessionHandle && handle.access === \"write\" && handle.id === id\n\t\t\t&& this.tracker.writers.get(id) === handle && handle.state.materialized === true\n\t\t\t&& handle.closing === void 0 && handle.lease?.released === false;\n\t}\n\t/**\n\t* Refusal-diagnostics hook: the absolute target path, without touching the filesystem."
+        }
+      ]
+    },
+    {
+      "path": "node_modules/@deepseek-ai/dsh-agent/lib/types/runtime-types.d.ts",
+      "originalSha256": "b4f0d381416aa449c04f3e7e75ce76dc3db4c9b0495cb95cedae3bd38c514a1d",
+      "patchedSha256": "71630b419ff5da651214f8e848b3029705469b9acbfd624c7c6878daebdd1c5b",
+      "hunks": [
+        {
+          "before": "        pauseRequests(reasonCode: string): RequestPauseHandle;",
+          "after": "        pauseRequests(reasonCode: string): RequestPauseHandle;\n        /** Whether the exact registered Agent owns a live JSONL writer during maintenance. */\n        confirmSessionWriter?(): boolean;"
+        }
+      ]
+    },
+    {
+      "path": "node_modules/@deepseek-ai/dsh-agent-loop/lib/types/agent.d.ts",
+      "originalSha256": "974686ae05b761c0eb084a1729fa2770cc982bb976e07a0ec7b0102ce0717e05",
+      "patchedSha256": "05fad871b7c14debf14defb8825887da89b7989dc6d11346f1aac7f60fd79bb8",
+      "hunks": [
+        {
+          "before": "    pauseRequests(reasonCode: string): RequestPauseHandle;",
+          "after": "    pauseRequests(reasonCode: string): RequestPauseHandle;\n    confirmSessionWriter(): boolean;"
+        }
+      ]
+    }
+  ]
+}

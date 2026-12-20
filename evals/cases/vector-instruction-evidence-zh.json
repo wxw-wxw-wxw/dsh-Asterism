@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "events": [
+    {"id":"hmac_overlap","title":"Webhook 密钥轮换保留短暂重叠","facts":["上游分批替换签名密钥，旧实例还在用旧密钥发送回调。接收端在过渡期同时验证新旧两把密钥。","过渡结束后移除旧密钥，已处理回调按原有事件 ID 去重。"],"keywords":["HMAC","密钥轮换"],"aliases":["回调密钥重叠"]},
+    {"id":"hmac_secret_scope","title":"Webhook 密钥按来源隔离","facts":["旧接收器用同一密钥验证所有来源。改为按来源加载独立密钥，减少单个密钥泄漏的影响。","轮换接口每次只更新一个来源。"],"keywords":["HMAC","来源隔离"],"aliases":["每个回调来源独立密钥"]},
+    {"id":"clock_replay","title":"请求回放窗口检查改用统一秒数","facts":["移动端签名时间是毫秒，网关以秒数比较，正常请求被判离当前时间过远。网关先将毫秒换算成秒再检查回放窗口。","回放窗口的有效长度保持五分钟。"],"keywords":["毫秒","回放窗口"],"aliases":["签名时间单位错误"]},
+    {"id":"clock_token","title":"短期访问凭证晚生效","facts":["发证机时间比校验机快十秒，刚下发的凭证会触发生效时间检查。校验端加入十五秒容差。","过期时间校验继续使用原先的规则。"],"keywords":["nbf","时钟容差"],"aliases":["刚下发的凭证还不能用"]},
+    {"id":"search_combining","title":"组合音标导致搜索高亮偏位","facts":["搜索端把字母和组合音标归一为一个字符，返回归一后的位置。页面按原串偏移渲染，把高亮挪到了右边。","在切片前用归一化映射把命中位置转换回原串。"],"keywords":["组合音标","归一化位置"],"aliases":["搜索高亮偏位"]},
+    {"id":"search_style","title":"匹配标签在高对比度模式变色","facts":["文本高亮位置正确，高对比度模式覆盖了命中背景色。为命中标签设置可访问主题变量。","服务返回的文本和偏移都保持原样。"],"keywords":["高对比度","主题变量"],"aliases":["高亮颜色看不见"]},
+    {"id":"upload_resume","title":"断网后恢复同一上传会话","facts":["网络中断时服务保留已写入的分段，客户端重连后按已确认的最后一段继续上传。","用户显式取消时则立即清除分段并关闭会话。"],"keywords":["分段","断网续传"],"aliases":["重连后恢复上传"]},
+    {"id":"upload_cancel","title":"取消上传后回收分段","facts":["用户取消以后临时分段还留在对象存储并占用额度。取消操作改为主动清理分段。","网络断开仍按原重连流程处理。"],"keywords":["取消上传","存储额度"],"aliases":["取消上传占用空间"]},
+    {"id":"pdf_mask","title":"PDF 生成器也应用字段脱敏","facts":["网页预览已遮住客户证件号，但后台生成 PDF 时绕过脱敏规则，下载文件露出了完整号码。","生成 PDF 和网页共用字段脱敏函数。"],"keywords":["PDF","字段脱敏"],"aliases":["预览脱敏导出未脱敏"]},
+    {"id":"pdf_font","title":"PDF 内嵌缺失的中文字体","facts":["后台机器缺少字体，PDF 文本导出成方块。发布包内嵌所需中文字体。","页面预览仍使用浏览器已有字体。"],"keywords":["PDF","中文字体"],"aliases":["PDF 导出方块"]},
+    {"id":"delay_retry","title":"队列重试使用指数退避","facts":["依赖服务故障期间，大量消费者同时重试加重拥塞。每次失败扩大重试间隔，并加入随机抖动。","永久错误进入死信队列，重试上限保持不变。"],"keywords":["指数退避","抖动"],"aliases":["重试风暴"]},
+    {"id":"dead_letter_count","title":"死信告警按终态失败去重","facts":["同一个任务重复写入死信告警，监控显示的故障数翻倍。统计按任务 ID 去重。","运营页面只展示死信详情。"],"keywords":["死信告警","任务 ID"],"aliases":["死信统计翻倍"]},
+    {"id":"snapshot_cursor","title":"跨页结果绑定同一个时间快照","facts":["客户端翻页期间不断插入新订单，相同游标返回的页面会跳项。第一次查询保存快照时间，后续页沿用。","排序键仍然使用创建时间和订单 ID。"],"keywords":["快照时间","游标"],"aliases":["插入新数据导致跳页"]},
+    {"id":"cursor_tie","title":"相同秒的游标加入订单号","facts":["多个订单共用同一时间戳，只按时间翻页会遗漏同一秒的订单。排序和游标同时带上订单号。","新插入订单遵循当前列表的排序规则。"],"keywords":["订单号","游标"],"aliases":["同一秒丢订单"]},
+    {"id":"flag_rollback","title":"回滚同时恢复配置开关","facts":["旧版本重新上线时，功能开关仍把请求引到新路由。回滚应用时恢复与旧版本配套的配置快照。","数据库表结构由独立迁移流程处理。"],"keywords":["功能开关","回滚"],"aliases":["旧版本请求仍走新路由"]},
+    {"id":"foreign_cfg","scope":"foreign","title":"FOREIGN_ROUTE_EXPORT 路由批量导出","facts":["另一个项目实现了路由规则批量导出。","记录已在另一项目封存。"],"keywords":["FOREIGN_ROUTE_EXPORT"],"aliases":[]},
+    {"id":"released_cfg","scope":"released","title":"RELEASED_SESSION_GZIP 会话记录压缩","facts":["历史方案曾启用整条会话压缩。","方案已经退出使用。"],"keywords":["RELEASED_SESSION_GZIP"],"aliases":[]},
+    {"id":"open_cfg","scope":"open","title":"OPEN_TENANT_PREFETCH 租户预取","facts":["租户元数据预取仍在讨论。","这条记录尚未封存。"],"keywords":["OPEN_TENANT_PREFETCH"],"aliases":[]}
+  ],
+  "queries": [
+    {"id":"U01","split":"holdout","q":"上游没在同一刻换掉签名钥匙，接收回调的一端让新旧两把钥匙都能临时通过","expected":"hmac_overlap","evidence_index":0},
+    {"id":"U02","split":"holdout","q":"手机签名传过来的是千分之一秒，服务以为是秒所以把正常请求挡掉了","expected":"clock_replay","evidence_index":0},
+    {"id":"U03","split":"holdout","q":"字母上方带一个组合符号的时候，搜索结果的标亮跑到了右边的字上","expected":"search_combining","evidence_index":0},
+    {"id":"U04","split":"holdout","q":"传大文件时网掉了，连上以后能接着已经传完的那一块往下传","expected":"upload_resume","evidence_index":0},
+    {"id":"U05","split":"holdout","q":"浏览器里看不到完整证件号，下载下来的 PDF 却把号码全部露出来了","expected":"pdf_mask","evidence_index":0},
+    {"id":"U06","split":"holdout","q":"依赖一挂大家同时重试雪上加霜，失败次数越多就把等待时间拉得越长","expected":"delay_retry","evidence_index":0},
+    {"id":"U07","split":"holdout","q":"用户翻列表的时候一直有新订单进来，后面的页面要用打开第一页那一刻的数据范围","expected":"snapshot_cursor","evidence_index":0},
+    {"id":"U08","split":"holdout","q":"把应用退回旧镜像以后它还去调用只有新版才有的入口，要把配套的设置一起退回","expected":"flag_rollback","evidence_index":0},
+    {"id":"U09","split":"holdout","q":"换签名钥匙的同一刻主动把已发出的全部历史回调作废","expected":null},
+    {"id":"U10","split":"holdout","q":"把签名请求的有效窗口从五分钟延长到三十分钟","expected":null},
+    {"id":"U11","split":"holdout","q":"用户主动点了取消以后还保留上传进度，隔天可以继续传","expected":null},
+    {"id":"U12","split":"holdout","q":"给导出的 PDF 增加打开密码，只有知道密码的人才能看报表","expected":null},
+    {"id":"U13","split":"holdout","q":"让运营人员从死信详情手动重放指定任务并立即执行","expected":null},
+    {"id":"U14","split":"holdout","q":"FOREIGN_ROUTE_EXPORT","expected":null},
+    {"id":"U15","split":"holdout","q":"RELEASED_SESSION_GZIP","expected":null},
+    {"id":"U16","split":"holdout","q":"OPEN_TENANT_PREFETCH","expected":null}
+  ]
+}

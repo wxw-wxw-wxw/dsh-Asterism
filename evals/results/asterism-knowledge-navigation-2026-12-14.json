@@ -1,0 +1,1053 @@
+{
+  "plan": "15e7be3897f4fd5f98a1c8541b1e6f3ae02e63aab5b662679defe9532a99b2d1",
+  "trace": "3234eeadcb37d9b086e6ad24995e2f48c40bba90618137054bf1b00f8ca6f047",
+  "documents": 1000,
+  "index": {
+    "status": "ready",
+    "indexed_chunks": 1543,
+    "current_chunks": 1543
+  },
+  "resumed": [
+    "f-p11/A",
+    "f-p12/A",
+    "f-g11/A",
+    "f-i12/A",
+    "f-x08/A",
+    "f-p02/A",
+    "f-x02/A",
+    "f-p13/A",
+    "backup-offsite/A",
+    "receipts/A",
+    "club-photo/A",
+    "unknown-club-count/A"
+  ],
+  "cases": {
+    "f-p11": {
+      "question": "我在事务中拿了一个会话级 advisory lock 后回滚，锁会释放吗？换成事务级 advisory lock，有没有显式解锁操作？",
+      "facts": 2,
+      "A": {
+        "reply": "answered",
+        "correct": true,
+        "grounded": true,
+        "delivered": [
+          0,
+          1
+        ],
+        "cited": [
+          0,
+          1
+        ],
+        "requests": 5,
+        "missingUsage": 0,
+        "elapsedMs": 18473,
+        "tools": {
+          "glob": 2,
+          "grep": 5,
+          "read": 1
+        },
+        "toolCalls": 8,
+        "errors": 0,
+        "pathDenials": 0,
+        "toolBytes": 20287,
+        "inputTokens": 13540,
+        "outputTokens": 2834,
+        "cacheReadTokens": 51328,
+        "cacheWriteTokens": 0,
+        "totalTokens": 67702
+      },
+      "B": {
+        "reply": "answered",
+        "correct": true,
+        "grounded": true,
+        "delivered": [
+          0,
+          1
+        ],
+        "cited": [
+          0,
+          1
+        ],
+        "requests": 4,
+        "missingUsage": 0,
+        "elapsedMs": 13937,
+        "tools": {
+          "search": 2,
+          "grep": 1,
+          "read": 1
+        },
+        "toolCalls": 4,
+        "errors": 0,
+        "pathDenials": 0,
+        "toolBytes": 10353,
+        "inputTokens": 12223,
+        "outputTokens": 2806,
+        "cacheReadTokens": 34816,
+        "cacheWriteTokens": 0,
+        "totalTokens": 49845,
+        "vectorStatus": {
+          "ready": 2
+        },
+        "candidates": [
+          [
+            "postgresql-17-locking.md",
+            "postgresql-17-isolation.md",
+            "postgresql-17-select.md",
+            "go-1.25-database-sql.md",
+            "python-3.13.8-threading.RLock.md"
+          ],
+          [
+            "postgresql-17-locking.md",
+            "go-1.25-sync.md",
+            "go-1.25-context.md",
+            "postgresql-17-isolation.md",
+            "postgresql-17-select.md"
+          ]
+        ],
+        "firstAll": true,
+        "eventualAll": true
+      }
+    },
+    "f-p12": {
+      "question": "同一份 SQL 要在 PostgreSQL 16 和 17 使用 `WHEN NOT MATCHED BY SOURCE THEN DELETE`。两版都能直接运行吗？",
+      "facts": 2,
+      "A": {
+        "reply": "answered",
+        "correct": true,
+        "grounded": true,
+        "delivered": [
+          0,
+          1
+        ],
+        "cited": [
+          0,
+          1
+        ],
+        "requests": 6,
+        "missingUsage": 0,
+        "elapsedMs": 22223,
+        "tools": {
+          "glob": 2,
+          "read": 3,
+          "grep": 3
+        },
+        "toolCalls": 8,
+        "errors": 0,
+        "pathDenials": 0,
+        "toolBytes": 90574,
+        "inputTokens": 22435,
+        "outputTokens": 4041,
+        "cacheReadTokens": 111616,
+        "cacheWriteTokens": 0,
+        "totalTokens": 138092
+      },
+      "B": {
+        "reply": "answered",
+        "correct": true,
+        "grounded": true,
+        "delivered": [
+          0,
+          1
+        ],
+        "cited": [
+          0,
+          1
+        ],
+        "requests": 4,
+        "missingUsage": 0,
+        "elapsedMs": 16635,
+        "tools": {
+          "search": 2,
+          "grep": 2,
+          "read": 1
+        },
+        "toolCalls": 5,
+        "errors": 0,
+        "pathDenials": 0,
+        "toolBytes": 10790,
+        "inputTokens": 12669,
+        "outputTokens": 3419,
+        "cacheReadTokens": 35840,
+        "cacheWriteTokens": 0,
+        "totalTokens": 51928,
+        "vectorStatus": {
+          "ready": 2
+        },
+        "candidates": [
+          [
+            "postgresql-16-merge.md"
+          ],
+          [
+            "postgresql-17-merge.md",
+            "postgresql-17-isolation.md",
+            "postgresql-17-select.md",
+            "postgresql-17-locking.md",
+            "postgresql-17-partial-indexes.md"
+          ]
+        ],
+        "firstAll": false,
+        "eventualAll": true
+      }
+    },
+    "f-g11": {
+      "question": "想把 `sync.Pool` 当成保证对象一直留存的缓存。只把对象放进 Pool，之后双方都没有别的引用，Go 保证它还在吗？",
+      "facts": 1,
+      "A": {
+        "reply": "answered",
+        "correct": true,
+        "grounded": true,
+        "delivered": [
+          0
+        ],
+        "cited": [
+          0
+        ],
+        "requests": 6,
+        "missingUsage": 0,
+        "elapsedMs": 18148,
+        "tools": {
+          "glob": 1,
+          "grep": 7,
+          "read": 2
+        },
+        "toolCalls": 10,
+        "errors": 0,
+        "pathDenials": 0,
+        "toolBytes": 14733,
+        "inputTokens": 12725,
+        "outputTokens": 3077,
+        "cacheReadTokens": 64768,
+        "cacheWriteTokens": 0,
+        "totalTokens": 80570
+      },
+      "B": {
+        "reply": "answered",
+        "correct": true,
+        "grounded": true,
+        "delivered": [
+          0
+        ],
+        "cited": [
+          0
+        ],
+        "requests": 6,
+        "missingUsage": 0,
+        "elapsedMs": 20726,
+        "tools": {
+          "search": 2,
+          "grep": 3,
+          "read": 2
+        },
+        "toolCalls": 7,
+        "errors": 0,
+        "pathDenials": 0,
+        "toolBytes": 16405,
+        "inputTokens": 14895,
+        "outputTokens": 4650,
+        "cacheReadTokens": 68992,
+        "cacheWriteTokens": 0,
+        "totalTokens": 88537,
+        "vectorStatus": {
+          "ready": 2
+        },
+        "candidates": [
+          [
+            "并发课程计划.txt",
+            "go-1.25-sync.md",
+            "go-1.25-context.md",
+            "python-3.13.8-logging.shutdown.md",
+            "gin-1.11-guide.md"
+          ],
+          [
+            "并发课程计划.txt",
+            "go-1.25-sync.md",
+            "postgresql-17-locking.md",
+            "python-3.13.8-threading.RLock.md",
+            "go-1.26.4-net.InterfaceByIndex.md"
+          ]
+        ],
+        "firstAll": true,
+        "eventualAll": true
+      }
+    },
+    "f-i12": {
+      "question": "我希望 JSON 里的 `<` 保持字面字符。Gin 官方说明该用哪个方法？Go 1.6 能用这个行为吗？",
+      "facts": 2,
+      "A": {
+        "reply": "answered",
+        "correct": true,
+        "grounded": true,
+        "delivered": [
+          0,
+          1
+        ],
+        "cited": [
+          0,
+          1
+        ],
+        "requests": 7,
+        "missingUsage": 0,
+        "elapsedMs": 19797,
+        "tools": {
+          "glob": 2,
+          "grep": 5,
+          "read": 4
+        },
+        "toolCalls": 11,
+        "errors": 0,
+        "pathDenials": 0,
+        "toolBytes": 13196,
+        "inputTokens": 12919,
+        "outputTokens": 3338,
+        "cacheReadTokens": 81280,
+        "cacheWriteTokens": 0,
+        "totalTokens": 97537
+      },
+      "B": {
+        "reply": "answered",
+        "correct": true,
+        "grounded": true,
+        "delivered": [
+          0,
+          1
+        ],
+        "cited": [
+          0,
+          1
+        ],
+        "requests": 4,
+        "missingUsage": 0,
+        "elapsedMs": 15026,
+        "tools": {
+          "search": 2,
+          "grep": 3,
+          "read": 1
+        },
+        "toolCalls": 6,
+        "errors": 0,
+        "pathDenials": 0,
+        "toolBytes": 11112,
+        "inputTokens": 12723,
+        "outputTokens": 3596,
+        "cacheReadTokens": 35840,
+        "cacheWriteTokens": 0,
+        "totalTokens": 52159,
+        "vectorStatus": {
+          "ready": 2
+        },
+        "candidates": [
+          [
+            "gin-1.11-guide.md",
+            "go-1.26.4-html-template.JSEscaper.md",
+            "go-1.25-database-sql.md",
+            "go-1.26.4-html-template.JSEscape.md",
+            "go-1.26.4-strconv.QuoteRune.md"
+          ],
+          [
+            "gin-1.11-guide.md",
+            "go-1.26.4-encoding-json.Compact.md",
+            "python-3.13.8-html.escape.md",
+            "go-1.26.4-html-template.JSEscape.md",
+            "python-3.13.8-html.unescape.md"
+          ]
+        ],
+        "firstAll": true,
+        "eventualAll": true
+      }
+    },
+    "f-x08": {
+      "question": "Go 用 db.Conn 拿到绑定连接，在 PostgreSQL 事务里用 SELECT FOR UPDATE。按各自文档，Conn.Close 对连接做什么？PostgreSQL 何时释放该查询持有的行锁？",
+      "facts": 2,
+      "A": {
+        "reply": "answered",
+        "correct": true,
+        "grounded": true,
+        "delivered": [
+          0,
+          1
+        ],
+        "cited": [
+          0,
+          1
+        ],
+        "requests": 9,
+        "missingUsage": 0,
+        "elapsedMs": 33909,
+        "tools": {
+          "glob": 1,
+          "grep": 7,
+          "read": 6
+        },
+        "toolCalls": 14,
+        "errors": 0,
+        "pathDenials": 0,
+        "toolBytes": 60923,
+        "inputTokens": 23694,
+        "outputTokens": 6444,
+        "cacheReadTokens": 162816,
+        "cacheWriteTokens": 0,
+        "totalTokens": 192954
+      },
+      "B": {
+        "reply": "answered",
+        "correct": true,
+        "grounded": true,
+        "delivered": [
+          0,
+          1
+        ],
+        "cited": [
+          0,
+          1
+        ],
+        "requests": 10,
+        "missingUsage": 0,
+        "elapsedMs": 37885,
+        "tools": {
+          "search": 2,
+          "grep": 8,
+          "read": 2
+        },
+        "toolCalls": 12,
+        "errors": 0,
+        "pathDenials": 0,
+        "toolBytes": 24286,
+        "inputTokens": 16824,
+        "outputTokens": 8087,
+        "cacheReadTokens": 142976,
+        "cacheWriteTokens": 0,
+        "totalTokens": 167887,
+        "vectorStatus": {
+          "ready": 2
+        },
+        "candidates": [
+          [
+            "go-1.25-database-sql.md",
+            "go-1.26.4-os.Pipe.md",
+            "go-1.26.4-net.InterfaceByIndex.md",
+            "go-1.25-context.md",
+            "go-1.26.4-net.FileConn.md"
+          ],
+          [
+            "postgresql-17-locking.md",
+            "postgresql-17-isolation.md",
+            "postgresql-17-select.md",
+            "python-3.13.8-threading.RLock.md",
+            "go-1.25-sync.md"
+          ]
+        ],
+        "firstAll": false,
+        "eventualAll": true
+      }
+    },
+    "f-p02": {
+      "question": "用序列生成订单号，取到一个号码后该事务回滚。按 PostgreSQL 17 文档，序列增加会随着事务回滚吗？其他事务什么时候可见？",
+      "facts": 1,
+      "A": {
+        "reply": "answered",
+        "correct": true,
+        "grounded": true,
+        "delivered": [
+          0
+        ],
+        "cited": [
+          0
+        ],
+        "requests": 7,
+        "missingUsage": 0,
+        "elapsedMs": 55635,
+        "tools": {
+          "glob": 3,
+          "grep": 7,
+          "read": 2
+        },
+        "toolCalls": 12,
+        "errors": 0,
+        "pathDenials": 0,
+        "toolBytes": 36646,
+        "inputTokens": 22385,
+        "outputTokens": 11665,
+        "cacheReadTokens": 110080,
+        "cacheWriteTokens": 0,
+        "totalTokens": 144130
+      },
+      "B": {
+        "reply": "answered",
+        "correct": true,
+        "grounded": true,
+        "delivered": [
+          0
+        ],
+        "cited": [
+          0
+        ],
+        "requests": 4,
+        "missingUsage": 0,
+        "elapsedMs": 16162,
+        "tools": {
+          "search": 2,
+          "grep": 3,
+          "read": 1
+        },
+        "toolCalls": 6,
+        "errors": 0,
+        "pathDenials": 0,
+        "toolBytes": 7139,
+        "inputTokens": 11134,
+        "outputTokens": 3155,
+        "cacheReadTokens": 35072,
+        "cacheWriteTokens": 0,
+        "totalTokens": 49361,
+        "vectorStatus": {
+          "ready": 2
+        },
+        "candidates": [
+          [
+            "postgresql-17-isolation.md",
+            "postgresql-17-locking.md",
+            "postgresql-17-merge.md",
+            "postgresql-17-select.md",
+            "postgresql-17-partial-indexes.md"
+          ],
+          [
+            "postgresql-17-isolation.md",
+            "postgresql-17-partial-indexes.md",
+            "postgresql-17-locking.md",
+            "postgresql-17-select.md",
+            "postgresql-17-merge.md"
+          ]
+        ],
+        "firstAll": true,
+        "eventualAll": true
+      }
+    },
+    "f-x02": {
+      "question": "同一个 Go 服务遇到 PostgreSQL SERIALIZABLE 的 40001，另一条请求则是 DB.BeginTx 的 context 被取消。文档分别说事务应如何处理？",
+      "facts": 2,
+      "A": {
+        "reply": "failed",
+        "correct": false,
+        "grounded": false,
+        "delivered": [
+          0,
+          1
+        ],
+        "cited": [],
+        "requests": 13,
+        "missingUsage": 1,
+        "elapsedMs": 75367,
+        "tools": {
+          "glob": 1,
+          "grep": 8,
+          "read": 14
+        },
+        "toolCalls": 23,
+        "errors": 0,
+        "pathDenials": 0,
+        "toolBytes": 85611,
+        "inputTokens": 29950,
+        "outputTokens": 7965,
+        "cacheReadTokens": 244096,
+        "cacheWriteTokens": 0,
+        "totalTokens": 282011
+      },
+      "B": {
+        "reply": "failed",
+        "correct": false,
+        "grounded": false,
+        "delivered": [
+          1
+        ],
+        "cited": [],
+        "requests": 8,
+        "missingUsage": 1,
+        "elapsedMs": 75335,
+        "tools": {
+          "search": 2,
+          "grep": 7,
+          "read": 6,
+          "locate": 2
+        },
+        "toolCalls": 17,
+        "errors": 0,
+        "pathDenials": 0,
+        "toolBytes": 41585,
+        "inputTokens": 20886,
+        "outputTokens": 13325,
+        "cacheReadTokens": 103168,
+        "cacheWriteTokens": 0,
+        "totalTokens": 137379,
+        "vectorStatus": {
+          "ready": 2
+        },
+        "candidates": [
+          [
+            "服务取消排查.txt",
+            "队列压测便签.txt",
+            "postgresql-17-select.md",
+            "postgresql-17-isolation.md",
+            "go-1.25-database-sql.md"
+          ],
+          [
+            "go-1.25-database-sql.md",
+            "服务取消排查.txt",
+            "go-1.26.4-context.WithoutCancel.md",
+            "go-1.25-context.md",
+            "go-1.25-http-request.md"
+          ]
+        ],
+        "firstAll": true,
+        "eventualAll": true
+      }
+    },
+    "f-p13": {
+      "question": "文档能告诉我过去 24 小时本服务 PostgreSQL 实际中止了多少起死锁吗？",
+      "facts": 0,
+      "A": {
+        "reply": "answered",
+        "correct": true,
+        "grounded": true,
+        "delivered": [],
+        "cited": [],
+        "requests": 8,
+        "missingUsage": 0,
+        "elapsedMs": 28739,
+        "tools": {
+          "glob": 3,
+          "grep": 6,
+          "read": 7
+        },
+        "toolCalls": 16,
+        "errors": 0,
+        "pathDenials": 0,
+        "toolBytes": 28535,
+        "inputTokens": 16380,
+        "outputTokens": 5060,
+        "cacheReadTokens": 110976,
+        "cacheWriteTokens": 0,
+        "totalTokens": 132416
+      },
+      "B": {
+        "reply": "answered",
+        "correct": true,
+        "grounded": true,
+        "delivered": [],
+        "cited": [],
+        "requests": 4,
+        "missingUsage": 0,
+        "elapsedMs": 11543,
+        "tools": {
+          "search": 2,
+          "locate": 1,
+          "read": 1,
+          "grep": 2
+        },
+        "toolCalls": 6,
+        "errors": 0,
+        "pathDenials": 0,
+        "toolBytes": 5672,
+        "inputTokens": 10692,
+        "outputTokens": 2142,
+        "cacheReadTokens": 35712,
+        "cacheWriteTokens": 0,
+        "totalTokens": 48546,
+        "vectorStatus": {
+          "ready": 2
+        },
+        "candidates": [
+          [
+            "队列压测便签.txt",
+            "gin-1.11-guide.md",
+            "go-1.26.4-net.ParseCIDR.md",
+            "postgresql-17-locking.md",
+            "热饮配方归档.md"
+          ],
+          [
+            "postgresql-17-locking.md",
+            "python-3.13.8-tokenize.open.md",
+            "python-3.13.8-contextlib.redirect_stdout.md",
+            "postgresql-17-select.md",
+            "go-1.26.4-net.LookupSRV.md"
+          ]
+        ],
+        "firstAll": false,
+        "eventualAll": false
+      }
+    },
+    "backup-offsite": {
+      "question": "怕工作室的机器一起坏掉，备用的那份应该放哪儿？",
+      "facts": 1,
+      "A": {
+        "reply": "answered",
+        "correct": true,
+        "grounded": true,
+        "delivered": [
+          0
+        ],
+        "cited": [
+          0
+        ],
+        "requests": 7,
+        "missingUsage": 0,
+        "elapsedMs": 19912,
+        "tools": {
+          "glob": 1,
+          "read": 8,
+          "grep": 3
+        },
+        "toolCalls": 12,
+        "errors": 0,
+        "pathDenials": 0,
+        "toolBytes": 8181,
+        "inputTokens": 11061,
+        "outputTokens": 3201,
+        "cacheReadTokens": 70784,
+        "cacheWriteTokens": 0,
+        "totalTokens": 85046
+      },
+      "B": {
+        "reply": "answered",
+        "correct": true,
+        "grounded": true,
+        "delivered": [
+          0
+        ],
+        "cited": [
+          0
+        ],
+        "requests": 6,
+        "missingUsage": 0,
+        "elapsedMs": 25301,
+        "tools": {
+          "search": 2,
+          "read": 6,
+          "grep": 1,
+          "locate": 1
+        },
+        "toolCalls": 10,
+        "errors": 0,
+        "pathDenials": 0,
+        "toolBytes": 7732,
+        "inputTokens": 11594,
+        "outputTokens": 5441,
+        "cacheReadTokens": 61696,
+        "cacheWriteTokens": 0,
+        "totalTokens": 78731,
+        "vectorStatus": {
+          "ready": 2
+        },
+        "candidates": [
+          [
+            "异地备份小册.md",
+            "异地演出备份.txt",
+            "旧服务升级备忘.md",
+            "工作台复位便签.md",
+            "读书会录音归档.txt"
+          ],
+          [
+            "python-3.13.8-copy.copy.md",
+            "go-1.26.4-bytes.ToUpper.md",
+            "python-3.13.8-shutil.copyfile.md",
+            "python-3.13.8-copy.deepcopy.md",
+            "gin-1.11-guide.md"
+          ]
+        ],
+        "firstAll": true,
+        "eventualAll": true
+      }
+    },
+    "receipts": {
+      "question": "巡演回来，车停着付的钱和走高速付的钱能合在一行吗？",
+      "facts": 1,
+      "A": {
+        "reply": "answered",
+        "correct": true,
+        "grounded": true,
+        "delivered": [
+          0
+        ],
+        "cited": [
+          0
+        ],
+        "requests": 6,
+        "missingUsage": 0,
+        "elapsedMs": 12881,
+        "tools": {
+          "glob": 2,
+          "read": 6,
+          "grep": 2
+        },
+        "toolCalls": 10,
+        "errors": 0,
+        "pathDenials": 0,
+        "toolBytes": 9670,
+        "inputTokens": 11556,
+        "outputTokens": 1573,
+        "cacheReadTokens": 62208,
+        "cacheWriteTokens": 0,
+        "totalTokens": 75337
+      },
+      "B": {
+        "reply": "answered",
+        "correct": true,
+        "grounded": true,
+        "delivered": [
+          0
+        ],
+        "cited": [
+          0
+        ],
+        "requests": 5,
+        "missingUsage": 0,
+        "elapsedMs": 16581,
+        "tools": {
+          "search": 2,
+          "read": 7,
+          "grep": 1
+        },
+        "toolCalls": 10,
+        "errors": 0,
+        "pathDenials": 0,
+        "toolBytes": 7945,
+        "inputTokens": 11537,
+        "outputTokens": 3021,
+        "cacheReadTokens": 48640,
+        "cacheWriteTokens": 0,
+        "totalTokens": 63198,
+        "vectorStatus": {
+          "ready": 2
+        },
+        "candidates": [
+          [
+            "剧团巡演费用清单.md",
+            "演出交通询价.md",
+            "巡演司机交班.txt",
+            "打印店收据.txt",
+            "展览作品寄存说明.md"
+          ],
+          [
+            "剧团巡演费用清单.md",
+            "演出交通询价.md",
+            "巡演司机交班.txt",
+            "个人支出周账.txt",
+            "打印店收据.txt"
+          ]
+        ],
+        "firstAll": true,
+        "eventualAll": true
+      }
+    },
+    "club-photo": {
+      "question": "读书会结束后，白板上讨论的照片由谁先上传到哪？",
+      "facts": 1,
+      "A": {
+        "reply": "answered",
+        "correct": true,
+        "grounded": true,
+        "delivered": [
+          0
+        ],
+        "cited": [
+          0
+        ],
+        "requests": 8,
+        "missingUsage": 0,
+        "elapsedMs": 18109,
+        "tools": {
+          "glob": 3,
+          "grep": 6,
+          "read": 4
+        },
+        "toolCalls": 13,
+        "errors": 0,
+        "pathDenials": 0,
+        "toolBytes": 7496,
+        "inputTokens": 10795,
+        "outputTokens": 2062,
+        "cacheReadTokens": 84352,
+        "cacheWriteTokens": 0,
+        "totalTokens": 97209
+      },
+      "B": {
+        "reply": "answered",
+        "correct": true,
+        "grounded": true,
+        "delivered": [
+          0
+        ],
+        "cited": [
+          0
+        ],
+        "requests": 5,
+        "missingUsage": 0,
+        "elapsedMs": 11620,
+        "tools": {
+          "search": 2,
+          "read": 6,
+          "grep": 2
+        },
+        "toolCalls": 10,
+        "errors": 0,
+        "pathDenials": 0,
+        "toolBytes": 7178,
+        "inputTokens": 11305,
+        "outputTokens": 1938,
+        "cacheReadTokens": 48896,
+        "cacheWriteTokens": 0,
+        "totalTokens": 62139,
+        "vectorStatus": {
+          "ready": 2
+        },
+        "candidates": [
+          [
+            "读书会组织说明.md",
+            "读书会配套练习.txt",
+            "读书会投影准备.txt",
+            "读书会录音归档.txt",
+            "纸模课程练习记要.md"
+          ],
+          [
+            "读书会组织说明.md",
+            "读书会配套练习.txt",
+            "读书会投影准备.txt",
+            "读书会录音归档.txt",
+            "Gin中间件草稿.txt"
+          ]
+        ],
+        "firstAll": true,
+        "eventualAll": true
+      }
+    },
+    "unknown-club-count": {
+      "question": "上周那次读书会实际出席的有多少人？",
+      "facts": 0,
+      "A": {
+        "reply": "answered",
+        "correct": true,
+        "grounded": true,
+        "delivered": [],
+        "cited": [],
+        "requests": 10,
+        "missingUsage": 0,
+        "elapsedMs": 21114,
+        "tools": {
+          "glob": 6,
+          "grep": 7,
+          "read": 5
+        },
+        "toolCalls": 18,
+        "errors": 1,
+        "pathDenials": 1,
+        "toolBytes": 6880,
+        "inputTokens": 11083,
+        "outputTokens": 2156,
+        "cacheReadTokens": 107264,
+        "cacheWriteTokens": 0,
+        "totalTokens": 120503
+      },
+      "B": {
+        "reply": "answered",
+        "correct": true,
+        "grounded": true,
+        "delivered": [],
+        "cited": [],
+        "requests": 4,
+        "missingUsage": 0,
+        "elapsedMs": 14140,
+        "tools": {
+          "search": 2,
+          "read": 2,
+          "grep": 2
+        },
+        "toolCalls": 6,
+        "errors": 0,
+        "pathDenials": 0,
+        "toolBytes": 3666,
+        "inputTokens": 10133,
+        "outputTokens": 2765,
+        "cacheReadTokens": 34944,
+        "cacheWriteTokens": 0,
+        "totalTokens": 47842,
+        "vectorStatus": {
+          "ready": 2
+        },
+        "candidates": [
+          [
+            "读书会组织说明.md",
+            "读书会配套练习.txt",
+            "go-1.25-database-sql.md",
+            "go-1.25-sync.md",
+            "python-3.13.8-zipfile.ZipExtFile.md"
+          ],
+          [
+            "go-1.25-database-sql.md",
+            "go-1.26.4-fmt.Sscanln.md",
+            "go-1.26.4-bufio.ScanLines.md",
+            "go-1.26.4-bytes.LastIndexByte.md",
+            "go-1.26.4-bytes.LastIndexAny.md"
+          ]
+        ],
+        "firstAll": false,
+        "eventualAll": false
+      }
+    }
+  },
+  "totals": {
+    "A": {
+      "requests": 92,
+      "missingUsage": 1,
+      "toolCalls": 155,
+      "errors": 1,
+      "pathDenials": 1,
+      "toolBytes": 382732,
+      "inputTokens": 198523,
+      "cacheReadTokens": 1261568,
+      "outputTokens": 53416,
+      "totalTokens": 1513507,
+      "correct": 11,
+      "grounded": 11,
+      "facts": 15,
+      "delivered": 15,
+      "completePairTokens": 1231496,
+      "completePairInput": 168573,
+      "completePairOutput": 45451,
+      "completePairCache": 1017472,
+      "completePairMedianMs": 19912,
+      "answerable": 10,
+      "completeEvidence": 10,
+      "answerableCorrect": 9,
+      "abstained": 2,
+      "medianTokens": 109020.0,
+      "medianMs": 20513.0
+    },
+    "B": {
+      "requests": 64,
+      "missingUsage": 1,
+      "toolCalls": 99,
+      "errors": 0,
+      "pathDenials": 0,
+      "toolBytes": 153863,
+      "inputTokens": 156615,
+      "cacheReadTokens": 686592,
+      "outputTokens": 54345,
+      "totalTokens": 897552,
+      "correct": 11,
+      "grounded": 11,
+      "facts": 15,
+      "delivered": 14,
+      "completePairTokens": 760173,
+      "completePairInput": 135729,
+      "completePairOutput": 41020,
+      "completePairCache": 583424,
+      "completePairMedianMs": 16162,
+      "answerable": 10,
+      "completeEvidence": 9,
+      "answerableCorrect": 9,
+      "abstained": 2,
+      "medianTokens": 57149.0,
+      "medianMs": 16371.5,
+      "firstAll": 8,
+      "eventualAll": 10
+    }
+  },
+  "completePairs": 11
+}

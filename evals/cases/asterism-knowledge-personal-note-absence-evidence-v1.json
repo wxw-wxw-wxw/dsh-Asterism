@@ -1,0 +1,14 @@
+{
+  "suite": "asterism-knowledge-personal-note-absence-evidence-v1",
+  "baseFixtureSha256": "f9bd8765a44afbedf870d1d26e07d29b1ada063669c56d9a757ec47675b2a178",
+  "cases": {
+    "unknown-drill-duration": {"file": "备份演练日历.txt", "contains": "不登记演练过程中的实际耗时"},
+    "unknown-parking-cost": {"file": "演出交通询价.md", "contains": "停车收据的金额要等拿到月末通知单才能填"},
+    "unknown-color-kelvin": {"file": "工作台复位便签.md", "contains": "没有记录小模型测试的灯光色温"},
+    "unknown-paper-material": null,
+    "unknown-phone": {"file": "镜头出借登记.md", "contains": "示例不包含具体借用人的手机号"},
+    "unknown-club-count": {"file": "读书会配套练习.txt", "contains": "不保存会议开始时间或参与者总数"},
+    "unknown-clock": null,
+    "unknown-exhibit-fee": null
+  }
+}

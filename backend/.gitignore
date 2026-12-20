@@ -1,0 +1,10 @@
+memoryhub.db
+*.db-journal
+.pytest_cache/
+__pycache__/
+*.py[cod]
+.venv/
+.chroma/
+*.chroma/
+.env.rerank
+.env.knowledge

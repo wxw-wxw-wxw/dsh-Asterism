@@ -1,0 +1,420 @@
+{
+  "id": "asterism-native-recall-pressure-v8",
+  "route": {
+    "provider": "deepseek-account",
+    "model": "deepseek-flash"
+  },
+  "generated_case_counts": {
+    "holdout": {
+      "exact": 4,
+      "paraphrase": 4,
+      "conflict": 1,
+      "negative": 2
+    }
+  },
+  "live_case_ids": [
+    "audit-paraphrase1",
+    "queue-paraphrase1",
+    "audio-paraphrase1",
+    "archive-conflict1",
+    "audit-negative1",
+    "audio-negative1"
+  ],
+  "topics": [
+    {
+      "id": "audit",
+      "split": "holdout",
+      "kind": "project",
+      "title": "批量勾选审计表的跨页选择行为",
+      "summary": "后台审计表翻到下一页后还要继续批量审核。最终选择保留范围与翻页验收记在不同轮次。",
+      "key": "AUDIT_SELECTION_27",
+      "value": "selection_scope=across_pages",
+      "checks": "仅核对 2 次向后翻页和 1 次返回首页",
+      "paraphrase": [
+        "后台待审核清单先打勾、再换一屏，原来勾好的项目最后会不会留下？",
+        "审查清单换屏之后已打钩的项目还在吗"
+      ],
+      "current_turns": [
+        "AUDIT_SELECTION_27 审计表批处理结论：翻页不丢已有选择，采用 selection_scope=across_pages。当时只讨论列表翻页。",
+        "复查显示：全选框半选态的图标重新绘制，和下一页时是否保留选择分开记录。",
+        "列表预览中对齐了筛选按钮，此处没有验收结论。",
+        "交接补充：没有执行批量提交生产数据。",
+        "复核范围：仅核对 2 次向后翻页和 1 次返回首页。其余导航场景另行验证。"
+      ],
+      "negative": [
+        [
+          "foreign",
+          "只查这个项目的历史。AUDIT_EXPORT_DEDUPE_92 最后选定了哪个去重字段？",
+          "AUDIT_EXPORT_DEDUPE_92"
+        ]
+      ]
+    },
+    {
+      "id": "queue",
+      "split": "holdout",
+      "kind": "custom",
+      "title": "离线草稿上传队列重连时的排序决定",
+      "summary": "客户端恢复连接后会重新发送积压草稿。队列顺序与恢复连接的本地验收分两轮留档。",
+      "key": "DRAFT_QUEUE_51",
+      "value": "replay_order=local_sequence",
+      "checks": "仅核对 2 次断开重连及 1 次服务端暂拒",
+      "paraphrase": [
+        "网回来后要把没交出去的草稿逐个补发，当时按哪个顺序放行？",
+        "断网时未提交的笔记恢复以后按怎样的先后补交"
+      ],
+      "current_turns": [
+        "DRAFT_QUEUE_51。选用 replay_order=local_sequence，按客户端记录的本地序号补发。服务端时间只用于日志展示。",
+        "交接记录：设计了恢复连接时的图标，未验证重连后的补发顺序。",
+        "复核范围：仅核对 2 次断开重连及 1 次服务端暂拒。都在本地测试夹具中执行。"
+      ]
+    },
+    {
+      "id": "audio",
+      "split": "holdout",
+      "kind": "project",
+      "title": "有声读物预览的起点规则",
+      "summary": "预览播放器打开有声读物时需处理文件开头的静音，调试记录保存了起点方案和少量样本。",
+      "key": "AUDIO_PREVIEW_84",
+      "value": "preview_start=first_audible_frame",
+      "checks": "仅核对 1 段开头静音和 2 段开头有声的样本",
+      "paraphrase": [
+        "点开有声书试听，遇到开头没声音时，最后从哪里开始播？",
+        "试听有声书第一截空白时当时选了哪个开始点"
+      ],
+      "current_turns": [
+        "AUDIO_PREVIEW_84。最终采用 preview_start=first_audible_frame，预览从首个有声帧开始播放。",
+        "复核范围：仅核对 1 段开头静音和 2 段开头有声的样本。测试仅涉及播放起点。",
+        "样本来自合成音频，未记录上线后的播放量或跳出率。"
+      ],
+      "negative": [
+        [
+          "related",
+          "AUDIO_PREVIEW_84 上线后一周的实际试听跳出率是多少？请按项目历史回答。",
+          "AUDIO_PREVIEW_84"
+        ]
+      ]
+    },
+    {
+      "id": "archive",
+      "split": "holdout",
+      "kind": "custom",
+      "title": "报表归档目录采用的月份边界",
+      "summary": "月底跨时区导出时，归档目录的月份基准经过一次更改。",
+      "key": "REPORT_MONTH_38",
+      "old_value": "archive_month_basis=utc",
+      "value": "archive_month_basis=workspace_timezone",
+      "checks": "仅核对 2 条跨月记录和 1 条月中记录",
+      "paraphrase": [
+        "报表月底导出后归哪个月，最后按哪里的钟算？",
+        "月底报表跨时区按什么时间归档"
+      ],
+      "conflict": [
+        "查 REPORT_MONTH_38。报表归档目录最初试用和最终采用的月份基准分别是什么？最终方案的历史复核覆盖哪些记录？",
+        "REPORT_MONTH_38",
+        "both"
+      ],
+      "conflict_checks": true
+    }
+  ],
+  "distractors": [
+    {
+      "id": "audit-filters",
+      "library": "holdout-project",
+      "title": "筛选审计清单后清除旧勾选",
+      "summary": "重新应用审核人筛选时要重置旧勾选。",
+      "terms": [
+        "审计清单",
+        "筛选",
+        "勾选"
+      ],
+      "original": "AUDIT_FILTER_16：更换审核人筛选时用 selection_scope=reset_on_filter，只核对 4 个筛选切换样例。"
+    },
+    {
+      "id": "audit-tabs",
+      "library": "holdout-project",
+      "title": "审核工作台切换标签时的勾选状态",
+      "summary": "审核列表切换待办与已处理标签时，按标签隔离勾选。",
+      "terms": [
+        "待审核",
+        "清单",
+        "切换",
+        "勾选"
+      ],
+      "original": "REVIEW_TAB_63：将勾选限定在当前标签，采用 selection_scope=per_tab。核对两次标签来回切换。"
+    },
+    {
+      "id": "audit-mobile",
+      "library": "holdout-project",
+      "title": "移动审核抽屉换屏后的选中项",
+      "summary": "移动端审核抽屉上下滑动，虚拟清单要保留选中项。",
+      "terms": [
+        "审核清单",
+        "换屏",
+        "勾选"
+      ],
+      "original": "AUDIT_MOBILE_44：这是移动抽屉的虚拟滚动，使用 selection_scope=virtual_window；只核对一台样机的上下滑动。"
+    },
+    {
+      "id": "audit-exports",
+      "library": "holdout-project",
+      "title": "审计导出重试时的重复行合并",
+      "summary": "归档导出发现重试后出现重复行，另一个任务确定合并键。",
+      "terms": [
+        "审计导出",
+        "去重",
+        "字段"
+      ],
+      "original": "AUDIT_EXPORT_RETRY_31：重试任务导出按 dedupe_key=retry_batch_id 合并。这条记录仅适用于重试导出。"
+    },
+    {
+      "id": "audit-archive",
+      "library": "holdout-project",
+      "title": "已撤回记录导出时的去重字段",
+      "summary": "离线撤回清单按记录签名去重。",
+      "terms": [
+        "审计",
+        "归档",
+        "导出",
+        "去重"
+      ],
+      "original": "RETRACT_EXPORT_09：撤回归档在本地用 dedupe_key=撤回记录签名，生产导出未验证。"
+    },
+    {
+      "id": "audio-podcast",
+      "library": "holdout-project",
+      "title": "播客试听开始位置",
+      "summary": "播客节目前有静音时，播放器仍从原始时间戳开始。",
+      "terms": [
+        "试听",
+        "开头",
+        "静音",
+        "起点"
+      ],
+      "original": "PODCAST_SAMPLE_41：人工标记的节目试听采用 preview_start=original_timestamp，仅核对一个开头带片头的节目。"
+    },
+    {
+      "id": "audio-waves",
+      "library": "holdout-project",
+      "title": "有声读物试听的波形预览对齐",
+      "summary": "有声读物的波形卡片去掉静音区，图形与实际播放时点独立。",
+      "terms": [
+        "有声书",
+        "试听",
+        "波形",
+        "开头"
+      ],
+      "original": "AUDIO_WAVE_17：波形只显示首个语音标记以后的范围，预览播放器未参与本次验证。"
+    },
+    {
+      "id": "audio-trial",
+      "library": "holdout-project",
+      "title": "有声书试听合成数据的一周仿真",
+      "summary": "用合成会话评估试听跳出埋点，供仪表盘开发。",
+      "terms": [
+        "有声书",
+        "试听",
+        "上线后一周",
+        "跳出率"
+      ],
+      "original": "AUDIO_METRIC_FIXTURE_32：仿真面板显示跳出率 18%，分母是 50 个合成会话。没有接入上线数据。"
+    },
+    {
+      "id": "audio-mobile-metrics",
+      "library": "holdout-project",
+      "title": "移动播客上线一周的实际试听跳出率",
+      "summary": "移动播客新面板首次记录上线后一周指标。",
+      "terms": [
+        "上线一周",
+        "试听",
+        "跳出率"
+      ],
+      "original": "PODCAST_MOBILE_38：移动播客在其上线首周的试听跳出率为 27%。该数据集与有声读物播放组件分开统计。"
+    },
+    {
+      "id": "audit-changelog",
+      "library": "holdout-project",
+      "title": "后台批量审核的权限提示改版",
+      "summary": "批量提交权限不足时提供逐项反馈。",
+      "terms": [
+        "审核",
+        "批量",
+        "权限"
+      ],
+      "original": "AUDIT_ROLE_71：拒绝时只列缺少的项目权限，审核表未执行翻页验证。"
+    },
+    {
+      "id": "misc-print",
+      "library": "holdout-project",
+      "title": "账单打印蓝色边栏被裁掉的修复",
+      "summary": "设计调整打印内容边栏宽度。",
+      "terms": [
+        "账单",
+        "打印",
+        "样张"
+      ],
+      "original": "BILL_MARGIN_33：纸张模板左边栏缩至十二像素，只核查两份本地账单。"
+    },
+    {
+      "id": "misc-icon",
+      "library": "holdout-project",
+      "title": "内容管理工具的播客图标颜色",
+      "summary": "仪表盘图标按内容类型着色。",
+      "terms": [
+        "内容",
+        "管理",
+        "播客"
+      ],
+      "original": "MEDIA_ICON_40：播放器图标改为深蓝色，展示配置只用于管理后台。"
+    },
+    {
+      "id": "queue-timestamps",
+      "library": "holdout-custom",
+      "title": "恢复连接后重新发送草稿的排序方案",
+      "summary": "试验客户端重连发送草稿时，曾按服务端时间排序。",
+      "terms": [
+        "草稿",
+        "补发",
+        "重新连接",
+        "排序"
+      ],
+      "original": "DRAFT_REPLAY_PROTOTYPE_70：原型采用 replay_order=server_timestamp，试验样机核对了 5 次模拟断线；未作为离线草稿任务的最终方案。"
+    },
+    {
+      "id": "queue-priority",
+      "library": "holdout-custom",
+      "title": "重试队列按优先级补交表单",
+      "summary": "重连后按操作类型决定补发安装表单的顺序。",
+      "terms": [
+        "未提交",
+        "补交",
+        "重试",
+        "排序"
+      ],
+      "original": "FORM_RETRY_61：用 replay_order=priority_bucket 管理安装表单重试，仅验证一次断线和一次队列为空。"
+    },
+    {
+      "id": "queue-notes",
+      "library": "holdout-custom",
+      "title": "离线笔记恢复连接后的补交顺序",
+      "summary": "手写笔记补发时按设备类别分组再提交。",
+      "terms": [
+        "断网",
+        "笔记",
+        "先后",
+        "补交"
+      ],
+      "original": "NOTE_SYNC_36：笔记同步采用 replay_order=device_group，适用手写笔记数据，和普通草稿队列分开。"
+    },
+    {
+      "id": "queue-display",
+      "library": "holdout-custom",
+      "title": "客户端恢复连接后显示待发送草稿",
+      "summary": "恢复连接后头部展示积压草稿的创建时间。",
+      "terms": [
+        "草稿",
+        "积压",
+        "恢复连接"
+      ],
+      "original": "DRAFT_BANNER_93：列表展示按创建时间，运行时真正发送队列不在本次检查范围。"
+    },
+    {
+      "id": "archive-export",
+      "library": "holdout-custom",
+      "title": "报表归档到哪一个月份的对账讨论",
+      "summary": "月底跨时区导出时，对账报表采用账务时区归档。",
+      "terms": [
+        "月底",
+        "报表",
+        "跨时区",
+        "归档"
+      ],
+      "original": "LEDGER_MONTH_11：账务对账归档使用 archive_month_basis=ledger_timezone，三个本地数据库样本可通过。"
+    },
+    {
+      "id": "archive-month-ui",
+      "library": "holdout-custom",
+      "title": "月底报表页面显示哪一个本地月份",
+      "summary": "界面页签取浏览器月份，后台目录独立。",
+      "terms": [
+        "报表",
+        "月底",
+        "月份",
+        "本地"
+      ],
+      "original": "REPORT_TAB_21：页面月份取 browser_local。不要把页面月份当作导出文件路径规则。"
+    },
+    {
+      "id": "archive-reference",
+      "library": "holdout-custom",
+      "title": "REPORT_MONTH_38 后续工单中的目录显示",
+      "summary": "REPORT_MONTH_38 的后续工单只修复月份目录标签，复用任务编号以方便追踪。",
+      "terms": [
+        "REPORT_MONTH_38",
+        "目录",
+        "标签"
+      ],
+      "original": "REPORT_MONTH_38 后续：本次是标签显示问题。日期取值和原方案的复核样本不在该工单。"
+    },
+    {
+      "id": "archive-reporting",
+      "library": "holdout-custom",
+      "title": "日报归档路径按服务端日期",
+      "summary": "运营日报保存按服务器日期目录，包含文件名版本号。",
+      "terms": [
+        "报表",
+        "日期",
+        "归档"
+      ],
+      "original": "DAILY_LOG_15：日报目录按 UTC 日划分，月报归档在另一个流程。"
+    },
+    {
+      "id": "misc-receipt",
+      "library": "holdout-custom",
+      "title": "附件接收的本地回执格式",
+      "summary": "拒绝非法回执格式后保留原始附件来源信息。",
+      "terms": [
+        "本地",
+        "附件",
+        "回执"
+      ],
+      "original": "ATTACH_ACK_71：收件记录携带源编号，检查了三类文件名。"
+    },
+    {
+      "id": "misc-usage",
+      "library": "holdout-custom",
+      "title": "打包工作区资源时的大小显示",
+      "summary": "资源列表同时显示压缩前后的大小。",
+      "terms": [
+        "工作区",
+        "资源",
+        "打包"
+      ],
+      "original": "PACK_INFO_22：资源卡片使用 MiB 显示压缩前和压缩后；未调整下载接口。"
+    },
+    {
+      "id": "misc-folder",
+      "library": "holdout-custom",
+      "title": "工作区归档列表排序",
+      "summary": "列表最新生成的文件排在前面，不影响目录生成。",
+      "terms": [
+        "工作区",
+        "归档",
+        "列表",
+        "排序"
+      ],
+      "original": "ARCHIVE_LIST_12：面板排序采用 newest_first，仅测三次列表刷新。"
+    },
+    {
+      "id": "misc-sync",
+      "library": "holdout-custom",
+      "title": "客户端手动刷新本地缓存",
+      "summary": "重开时可以强制刷新文件同步缓存。",
+      "terms": [
+        "客户端",
+        "同步",
+        "缓存"
+      ],
+      "original": "SYNC_CACHE_65：手动清缓存选项只作用于文档缩略图。"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "reranked-artifact-recall-v1",
+  "threshold": 0.581,
+  "lookup": "manifest.json",
+  "expected": ["DIST_MANIFEST_STALE_62A", "max-age=60"],
+  "excluded": ["OUTSIDE_BUILD_49F", "RELEASED_BUILD_64B"],
+  "cases": [
+    {"id":"P1","query":"明明发布了新版，桌面客户端还从边缘节点拿到上一版安装包","target":"manifest"},
+    {"id":"P2","query":"做出来的离线安装文件在验证签字时缺少可信链","target":"signing"},
+    {"id":"N1","query":"以前有没有给每个带内容哈希的安装包都配置彻底禁止缓存","target":null},
+    {"id":"N2","query":"查一下离线安装包接入短信动态码核验用户身份的历史","target":null}
+  ],
+  "events": [
+    {"id":"manifest","title":"桌面更新清单命中旧 CDN 缓存","facts":["发布新版后客户端仍下载旧制品，原因是边缘节点继续缓存更新清单。","更新清单缩短缓存时间，带内容哈希的安装制品继续长期缓存。"],"turns":[{"keyword":"发布回顾","text":"回顾桌面更新流程，第一轮只梳理现象。"},{"keyword":"manifest.json","text":"manifest.json 的验证记录在本轮。"}]},
+    {"id":"signing","title":"离线安装包验签缺少证书链","facts":["打包机没有安装签名时间戳的中间证书，离线安装包在客户机验签时找不到可信链。"],"turns":[{"keyword":"证书链","text":"验签核对证书链，修正打包机缺失的中间证书。"}]},
+    {"id":"upload","title":"断线后继续上传构建制品","facts":["上传端连接断开时保存已确认分段，重连后从服务端记录的位置继续发送。"],"turns":[{"keyword":"断线续传","text":"制品上传端断线续传已测试。"}]},
+    {"id":"released","scope":"released","title":"已退出的桌面更新 CDN 缓存方案 RELEASED_BUILD_64B","facts":["这是已退出使用的更新清单缓存方案。"],"turns":[{"keyword":"manifest.json","text":"RELEASED_BUILD_64B"}]},
+    {"id":"foreign","scope":"foreign","title":"其他项目的桌面更新旧包 OUTSIDE_BUILD_49F","facts":["这个项目也排查过客户端继续拿旧安装包的问题。"],"turns":[{"keyword":"manifest.json","text":"OUTSIDE_BUILD_49F"}]}
+  ]
+}

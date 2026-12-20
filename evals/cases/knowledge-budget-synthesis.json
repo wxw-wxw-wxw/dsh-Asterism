@@ -1,0 +1,40 @@
+{
+  "id": "sqlite-foreign-key-checklist",
+  "question": "给 SQLite 连接池写一份外键检查清单。请逐项从 Knowledge 核对：需要在哪些连接上启用外键，显式事务中的延迟外键约束何时检查，以及 PRAGMA foreign_key_check 每条违规返回几行。",
+  "items": [
+    {
+      "id": "enablement",
+      "searchQuery": "foreign keys enabled separately",
+      "answer": "每个数据库连接分别启用",
+      "answerPattern": "(?:每[个条]|各[个条]?|分别|单独).*(?:连接|启用|开启)",
+      "support": {
+        "filename": "foreign-keys.md",
+        "passage": "must be enabled separately for each database connection"
+      }
+    },
+    {
+      "id": "deferred",
+      "searchQuery": "deferred constraint not checked until transaction tries",
+      "answer": "显式事务尝试 COMMIT 时检查",
+      "answerPattern": "COMMIT|提交",
+      "support": {
+        "filename": "foreign-keys.md",
+        "passage": "Deferred foreign key constraints are not checked until the transaction tries to COMMIT."
+      }
+    },
+    {
+      "id": "violations",
+      "searchQuery": "foreign_key_check one row",
+      "answer": "每条违规返回一行",
+      "answerPattern": "(?:一|1)\\s*行",
+      "support": {
+        "filename": "pragma.md",
+        "passage": "returns one row output for each foreign key violation"
+      }
+    }
+  ],
+  "expected": {
+    "on": { "searches": 2, "status": "partial", "supported": ["enablement", "deferred"], "insufficient": ["violations"] },
+    "off": { "searches": 3, "status": "supported", "supported": ["enablement", "deferred", "violations"], "insufficient": [] }
+  }
+}

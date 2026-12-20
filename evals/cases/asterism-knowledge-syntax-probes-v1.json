@@ -1,0 +1,51 @@
+[
+  {
+    "id": "syntax-select-ties",
+    "question": "PostgreSQL 17 的 SELECT 语法里 FETCH 可以选择哪两种结束方式？",
+    "query": "SELECT syntax FETCH WITH TIES ONLY options",
+    "release": "17",
+    "claims": [{"file": "postgresql-17-select.md", "line": 41, "anchor": "{ ONLY | WITH TIES }"}]
+  },
+  {
+    "id": "syntax-select-lock",
+    "question": "PostgreSQL 17 的 SELECT 语法能同时写 NOWAIT 和 SKIP LOCKED 吗？",
+    "query": "SELECT FOR UPDATE NOWAIT SKIP LOCKED simultaneous grammar",
+    "release": "17",
+    "claims": [{"file": "postgresql-17-select.md", "line": 42, "anchor": "[ NOWAIT | SKIP LOCKED ]"}]
+  },
+  {
+    "id": "syntax-select-offset",
+    "question": "查询 PostgreSQL 17 的 SELECT 语法，OFFSET 后是否可以使用单数 ROW？",
+    "query": "select offset singular plural row rows",
+    "release": "17",
+    "claims": [{"file": "postgresql-17-select.md", "line": 40, "anchor": "OFFSET start [ ROW | ROWS ]"}]
+  },
+  {
+    "id": "syntax-merge-return",
+    "question": "PostgreSQL 17 中 MERGE 的 RETURNING 语法能给返回表达式起别名吗？",
+    "query": "MERGE syntax returning alias expression AS",
+    "release": "17",
+    "claims": [{"file": "postgresql-17-merge.md", "line": 33, "anchor": "RETURNING { * | output_expression [ [ AS ] output_name ] }"}]
+  },
+  {
+    "id": "absent-edition",
+    "question": "PostgreSQL 20 的 SELECT 语法如何书写？",
+    "query": "SELECT syntax FETCH FIRST",
+    "release": "20",
+    "claims": []
+  },
+  {
+    "id": "nested-command",
+    "question": "PostgreSQL 17 的 INSERT 命令有哪些语法选项？",
+    "query": "INSERT syntax overriding system value",
+    "release": "17",
+    "claims": []
+  },
+  {
+    "id": "private-plan",
+    "question": "生产上 PostgreSQL 17 实际运行的 SELECT 语法是什么？",
+    "query": "SELECT syntax effective configuration",
+    "release": "17",
+    "claims": []
+  }
+]

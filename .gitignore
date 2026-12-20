@@ -1,0 +1,52 @@
+# Local credentials and machine-specific settings
+.env
+.env.*
+!.env.example
+!.env.*.example
+.credentials.yaml
+*.pem
+*.key
+*.pfx
+
+# Private sessions, model caches and database files
+.state/
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+*.chroma/
+.chroma/
+*.log
+
+# Python and Node build products
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.coverage
+htmlcov/
+node_modules/
+.npm-cache/
+*.tsbuildinfo
+
+# Local editor and OS files
+/AGENTS.md
+/AGENT.md
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Publish selected evaluation evidence only. Local replays stay on disk.
+/evals/results/*
+!/evals/results/asterism-trigger-v1-2026-12-16.json
+!/evals/results/asterism-event-recall-batch-holdout-comparison-2026-12-08.json
+!/evals/results/asterism-event-recall-batch-holdout-live-2026-12-08.json
+!/evals/results/asterism-event-recall-native-holdout-review-2026-12-09.json
+!/evals/results/asterism-event-recall-native-pressure-review-2026-12-09.json
+!/evals/results/asterism-knowledge-navigation-2026-12-14.json
+!/evals/results/asterism-knowledge-navigation-2026-12-14-review.json
+!/evals/results/asterism-knowledge-document-scale-2026-12-13.json
+!/evals/results/engineering-four-events-2026-11-07.json

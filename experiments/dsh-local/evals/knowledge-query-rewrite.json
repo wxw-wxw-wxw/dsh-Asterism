@@ -1,0 +1,15 @@
+{
+  "documents": {
+    "sync.md": "# 同步运维\n## 快照\n快照保留期为十四天，从成功写入时开始计时。\n## 异常重试\n间隔采用指数退避，首次等待四十秒。\n## 同步校验\n凭据校\n验失败时，暂停队列并通知值班人员。",
+    "network.md": "# Network runbook\n## Warm failover\nThe failover uses a warm standby.\n## Handshake\nThe handshake timeout is 13 seconds.\n## Backoff\nThe jitter ceiling is 800 milliseconds.",
+    "perm.md": "#权限说明\n## 审批\n改动生产权限需要两名管理员审批。\n## 锁定\n账号锁定窗口为三十分钟。\n## 操作码\n故障标识为 E-SYNC-204。"
+  },
+  "cases": [
+    {"id":"snapshot", "question":"快照会保留多久？", "answer":"十四天", "filename":"sync.md", "section":"同步运维 / 快照"},
+    {"id":"handshake", "question":"握手等多久才中断？", "answer":"13 seconds", "filename":"network.md", "section":"Network runbook / Handshake"},
+    {"id":"approval", "question":"修改线上授权要几个人同意？", "answer":"两名管理员", "filename":"perm.md", "section":"审批"},
+    {"id":"certificate", "question":"Does the handshake require a certificate?", "answer":null},
+    {"id":"credential-code", "question":"凭据状态码是多少？", "answer":null},
+    {"id":"satellite", "question":"卫星遥测阈值是多少？", "answer":null}
+  ]
+}

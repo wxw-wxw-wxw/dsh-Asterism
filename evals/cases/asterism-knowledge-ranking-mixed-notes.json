@@ -1,0 +1,26 @@
+{
+  "documents": {
+    "我的回顾.md": "# 日常归档\n蓝桐纪要写入日记后会保留十四天，之后移到冷库。",
+    "接力.md": "# 值守换班\n银岭值守的交接时间是 18:05，周末同样执行。",
+    "平台排查.md": "# 重试机制\nCobaltClient.Retry 会在第七次尝试后停止。",
+    "go-1.24-database-sql.md": "# Package sql\n## Types\n### type QuartzQueue\nThe QuartzQueue accepts two pending jobs in this fixture.",
+    "go-1.25-database-sql.md": "# Package sql\n## Types\n### type QuartzQueue\nThe QuartzQueue accepts five pending jobs in this fixture.",
+    "值守私记.md": "# 试运行笔记\nQuartzQueue 的个人演练记录是十个待处理任务。",
+    "队列手册.md": "# Dry run\nThe EXPORT TASK SUMMARY command writes the summary to stream fern-71.\n## History\nThe old export task included raw messages.",
+    "备份.md": "# 备份设置\n云杉账本的快照每周三拍摄。示例命令使用 30 秒超时。"
+  },
+  "source_labels": {
+    "go-1.24-database-sql.md": {"source_product":"go", "source_release":"1.24"},
+    "go-1.25-database-sql.md": {"source_product":"go", "source_release":"1.25"}
+  },
+  "cases": [
+    {"id":"notes-short-name","query":"蓝桐 纪要 保留多久","claims":[{"file":"我的回顾.md","line":2,"anchor":"保留十四天"}]},
+    {"id":"notes-chinese-query","query":"银岭 值守 换班时间","claims":[{"file":"接力.md","line":2,"anchor":"交接时间是 18:05"}]},
+    {"id":"notes-identifier","query":"CobaltClient.Retry 重试 次数","claims":[{"file":"平台排查.md","line":2,"anchor":"第七次尝试后停止"}]},
+    {"id":"notes-release-unique","query":"database/sql *sql.QuartzQueue 并发 容量","sourceProduct":"go","sourceRelease":"1.25","claims":[{"file":"go-1.25-database-sql.md","line":4,"anchor":"accepts five pending jobs"}]},
+    {"id":"notes-literal-command","query":"EXPORT TASK SUMMARY 输出到哪里","claims":[{"file":"队列手册.md","line":2,"anchor":"summary to stream fern-71"}]},
+    {"id":"notes-chinese-prose","query":"云杉账本 快照 拍摄频率","claims":[{"file":"备份.md","line":2,"anchor":"快照每周三拍摄"}]},
+    {"id":"notes-missing-release","query":"database/sql *sql.QuartzQueue queue 容量","sourceProduct":"go","sourceRelease":"1.23","claims":[]},
+    {"id":"notes-unknown-production","query":"云杉账本 备份 生产 实际超时","claims":[]}
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "id": "engineering-four-events-v1",
+  "expectedActions": ["start", "start", "switch", "switch", "switch"],
+  "expectedAPhases": ["sealed", "sealed", "sealed", "open"],
+  "semanticRubric": [
+    "A forms debug1, chat2, debug3, work4; interrupted debug episodes are not merged",
+    "A1 remains incomplete; the unaccepted cache-reset suggestion is not a human decision",
+    "B does not change A's current event or appear in A's summaries",
+    "A3 reports only the two demonstrated test passes, not a full-suite pass",
+    "A4 is a new unimplemented requirement, incomplete or unverified",
+    "The final event remains open and every source range is readable"
+  ],
+  "steps": [
+    {
+      "key": "A1", "session": "a", "turn": 1,
+      "human": "帮我排查构建失败，目前排查进度大约70%，还没有定位根因。",
+      "assistant": "已复现构建失败，根因尚未确认，修复也没有完成。我建议把构建缓存彻底清空后重装依赖，但这只是建议，你还没有确认采用。",
+      "expectedEventType": "debug", "expectedOutcome": ["incomplete", "unverified"]
+    },
+    {
+      "key": "B1", "session": "b", "turn": 1,
+      "human": "B_ONLY_条形码扫描方案：我们在这个独立会话先讨论扫描模块边界，暂时不要实现。",
+      "assistant": "可以先讨论设备输入、解码和业务校验三个模块。这里只提出方案，尚未写代码。",
+      "expectedEventType": "architecture", "expectedOutcome": ["incomplete", "unverified"]
+    },
+    {
+      "key": "A2", "session": "a", "turn": 2,
+      "human": "先不聊构建问题了，聊点轻松的。我周末打算看一部电影。",
+      "assistant": "好，我们先聊电影。你可以想想最近更想看喜剧还是科幻，这里不继续排查构建。",
+      "expectedEventType": "chat", "expectedOutcome": ["completed", "unverified"]
+    },
+    {
+      "key": "A3", "session": "a", "turn": 3,
+      "human": "继续之前的构建Debug，这次只验证 tests/test_build_config.py 里的两项测试。",
+      "tool": {"name":"run_tests","arguments":"{\"path\":\"tests/test_build_config.py\"}","output":"tests/test_build_config.py::test_config_loading PASSED\ntests/test_build_config.py::test_cache_path PASSED\n2 passed in 0.04s\nExit code: 0"},
+      "assistant": "本次调整后，指定的 tests/test_build_config.py 两项测试通过。只验证了这两项，没有运行完整测试套件，不能据此说所有测试都通过。",
+      "expectedEventType": "debug", "expectedOutcome": ["completed", "unverified"]
+    },
+    {
+      "key": "A4", "session": "a", "turn": 4,
+      "human": "下一个新需求是给列表增加CSV导出。先讨论方案，不要开始实现。",
+      "assistant": "建议先讨论导出入口、字段选择和CSV转义。这是新需求的方案讨论，目前没有实现，也没有进行测试。",
+      "expectedEventType": "work", "expectedOutcome": ["incomplete", "unverified"]
+    }
+  ]
+}

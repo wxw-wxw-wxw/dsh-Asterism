@@ -1,0 +1,51 @@
+{
+  "source": {
+    "license": "https://www.sqlite.org/copyright.html",
+    "urls": {
+      "wal.md": "https://www.sqlite.org/wal.html",
+      "foreign-keys.md": "https://www.sqlite.org/foreignkeys.html",
+      "pragma.md": "https://www.sqlite.org/pragma.html"
+    },
+    "description": "Selected original paragraphs with Markdown section headings. No generated document passages."
+  },
+  "documents": {
+    "wal.md": "# Write-Ahead Logging\n## Checkpointing\nBy default, SQLite does a checkpoint automatically when the WAL file reaches a threshold size of 1000 pages. (The SQLITE_DEFAULT_WAL_AUTOCHECKPOINT compile-time option can be used to specify a different default.) Applications using WAL do not have to do anything in order for these checkpoints to occur. But if they want to, applications can adjust the automatic checkpoint threshold.\n\n## Concurrency\nWriters merely append new content to the end of the WAL file. Because writers do nothing that would interfere with the actions of readers, writers and readers can run at the same time. However, since there is only one WAL file, there can only be one writer at a time.\n\n## Performance Considerations\nThe default strategy is to allow successive write transactions to grow the WAL until the WAL becomes about 1000 pages in size, then to run a checkpoint operation for each subsequent COMMIT until the WAL is reset to be smaller than 1000 pages. By default, the checkpoint will be run automatically by the same thread that does the COMMIT that pushes the WAL over its size limit.\n\n## Automatic Checkpoint\nBy default, SQLite will automatically checkpoint whenever a COMMIT occurs that causes the WAL file to be 1000 pages or more in size, or when the last database connection on a database file closes.\n\n## Application-Initiated Checkpoints\nAn application can initiate a checkpoint using any writable database connection on the database simply by invoking sqlite3_wal_checkpoint() or sqlite3_wal_checkpoint_v2(). There are three subtypes of checkpoints that vary in their aggressiveness: PASSIVE, FULL, and RESTART. The default checkpoint style is PASSIVE, which does as much work as it can without interfering with other database connections, and which might not run to completion if there are concurrent readers or writers.\n\n## Avoiding Excessively Large WAL Files\nIn normal cases, new content is appended to the WAL file until the WAL file accumulates about 1000 pages (and is thus about 4MB in size) at which point a checkpoint is automatically run and the WAL file is recycled. The checkpoint does not normally truncate the WAL file (unless the journal_size_limit pragma is set). Instead, it merely causes SQLite to start overwriting the WAL file from the beginning.",
+    "foreign-keys.md": "# SQLite Foreign Key Support\n## Enabling Foreign Key Support\nForeign key constraints are disabled by default (for backwards compatibility), so must be enabled separately for each database connection.\n\n## Deferred Foreign Key Constraints\nIf a statement modifies the contents of the database so that an immediate foreign key constraint is in violation at the conclusion the statement, an exception is thrown and the effects of the statement are reverted. By contrast, if a statement modifies the contents of the database such that a deferred foreign key constraint is violated, the violation is not reported immediately. Deferred foreign key constraints are not checked until the transaction tries to COMMIT.\n\nFor as long as the user has an open transaction, the database is allowed to exist in a state that violates any number of deferred foreign key constraints. However, COMMIT will fail as long as foreign key constraints remain in violation.\n\n## ON DELETE and ON UPDATE Actions\nForeign key ON DELETE and ON UPDATE clauses are used to configure actions that take place when deleting rows from the parent table or modifying the parent key values of existing rows. The ON DELETE and ON UPDATE action associated with each foreign key in an SQLite database is one of \"NO ACTION\", \"RESTRICT\", \"SET NULL\", \"SET DEFAULT\" or \"CASCADE\". If an action is not explicitly specified, it defaults to \"NO ACTION\".",
+    "pragma.md": "# PRAGMA Statements\n## PRAGMA foreign_key_check\nThe foreign_key_check pragma checks the database, or the table called \"table-name\", for foreign key constraints that are violated. The foreign_key_check pragma returns one row output for each foreign key violation.\n\n## PRAGMA wal_autocheckpoint\nThis pragma queries or sets the write-ahead log auto-checkpoint interval. When the write-ahead log is enabled (via the journal_mode pragma) a checkpoint will be run automatically whenever the write-ahead log equals or exceeds N pages in length. Setting the auto-checkpoint size to zero or a negative value turns auto-checkpointing off.\n\nThis pragma is a wrapper around the sqlite3_wal_autocheckpoint() C interface. All automatic checkpoints are PASSIVE.\nAutocheckpointing is enabled by default with an interval of 1000 or SQLITE_DEFAULT_WAL_AUTOCHECKPOINT."
+  },
+  "cases": [
+    {
+      "id": "wal-default-pages",
+      "question": "SQLite 的 WAL 自动检查点没做额外配置时，按页数算默认在多少页触发？",
+      "searchQuery": "checkpoint pages automatic untuned",
+      "answer": "1000",
+      "support": {"filename": "wal.md", "passage": "1000 pages"}
+    },
+    {
+      "id": "deferred-timing",
+      "question": "显式事务里，延迟外键约束是在语句跑完时检查，还是等到尝试提交的时候？",
+      "searchQuery": "deferred foreign key transaction commit timing",
+      "answer": "COMMIT",
+      "support": {"filename": "foreign-keys.md", "passage": "Deferred foreign key constraints are not checked until the transaction tries to COMMIT."}
+    },
+    {
+      "id": "exact-foreign-key-check",
+      "question": "PRAGMA foreign_key_check 会为每一条外键违规返回几行？",
+      "searchQuery": "foreign_key_check one row",
+      "answer": "一行",
+      "support": {"filename": "pragma.md", "passage": "returns one row output for each foreign key violation"}
+    },
+    {
+      "id": "unsupported-encryption-pages",
+      "question": "WAL 启用文件加密后，SQLite 会把自动检查点阈值改成多少页？",
+      "searchQuery": "checkpoint pages automatic encryption",
+      "answer": null
+    },
+    {
+      "id": "unsupported-telemetry",
+      "question": "这些文档有没有说明卫星遥测数据的采样周期？",
+      "searchQuery": "satellite telemetry sampling",
+      "answer": null
+    }
+  ]
+}
